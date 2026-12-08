@@ -1,0 +1,5013 @@
+html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>OMR Live &amp; Batch Scanner 50 Soal - SMK Karya Bhakti Brebes</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE STYLES (100% SELF-CONTAINED, ZERO EXTERNAL CDNS)
+       ========================================================================= */
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-bg: #ecfdf5;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --cyan: #0891b2;
+      --cyan-bg: #ecfeff;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-y: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 12px 56px;
+    }
+
+    /* =========================================================================
+       2. HEADER & NAVIGATION TABS
+       ========================================================================= */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .badge.ok {
+      background: #065f46;
+      color: #a7f3d0;
+      border-color: #10b981;
+      font-weight: 700;
+    }
+
+    .badge.live {
+      background: #991b1b;
+      color: #fecaca;
+      border-color: #ef4444;
+      font-weight: 700;
+    }
+
+    .badge.tpl-on {
+      background: #0e7490;
+      color: #cffafe;
+      border-color: #06b6d4;
+      font-weight: 700;
+    }
+
+    .badge.tpl-off {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .badge.learn {
+      background: #4c1d95;
+      color: #ddd6fe;
+      border-color: #8b5cf6;
+      font-weight: 700;
+    }
+
+    .mapel-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mapel-row label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .mapel-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mapel-row input:focus {
+      outline: 2px solid #10b981;
+      border-color: transparent;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 8px;
+      min-height: 44px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* =========================================================================
+       3. CARDS, BUTTONS & NATIVE FILE OVERLAYS
+       ========================================================================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      min-height: 44px;
+      overflow: hidden;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-live {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border-color: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-live:hover {
+      background: #b91c1c;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-hover);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-blue:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .btn-cyan:hover {
+      background: #0e7490;
+    }
+
+    .btn-dark {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover {
+      background: #b45309;
+    }
+
+    .btn-purple {
+      background: var(--purple-bg);
+      border-color: #c4b5fd;
+      color: var(--purple);
+    }
+
+    .btn-red {
+      background: var(--red-bg);
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    .btn-red:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      min-height: 36px;
+    }
+
+    .sr-file {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 5;
+      font-size: 0;
+    }
+
+    /* Template Calibration Bar */
+    .tpl-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #a5f3fc;
+      background: linear-gradient(90deg, #ecfeff 0%, #f0f9ff 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tpl-info {
+      font-size: 12px;
+      color: #0e7490;
+      font-weight: 600;
+      flex: 1 1 240px;
+    }
+
+    .tpl-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-lbl-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-lbl-dark input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       4. REAL-TIME LIVE CAMERA VIEWPORT & ZOOMED ANSWER-BLOCK RETICLE
+       ========================================================================= */
+    .live-card {
+      border: 2px solid #0f172a;
+      background: #090d16;
+      color: #f8fafc;
+      padding: 12px;
+    }
+
+    .live-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .live-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: pulseRing 1.4s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .live-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      aspect-ratio: 3 / 4;
+      max-height: 74dvh;
+    }
+
+    video#liveVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    canvas#liveOverlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+
+    .shutter-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease-out;
+      z-index: 15;
+    }
+
+    .shutter-flash.flash {
+      opacity: 0.85;
+      transition: none;
+    }
+
+    .live-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hud-chip {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.84);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-chip.good {
+      background: rgba(6, 78, 59, 0.90);
+      color: #6ee7b7;
+      border-color: #10b981;
+    }
+
+    .hud-chip.warn {
+      background: rgba(120, 53, 15, 0.90);
+      color: #fcd34d;
+      border-color: #f59e0b;
+    }
+
+    .hud-chip.bad {
+      background: rgba(127, 29, 29, 0.90);
+      color: #fca5a5;
+      border-color: #ef4444;
+    }
+
+    .live-hud-bottom {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hud-score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .stability-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .stability-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+      transition: width 0.14s linear;
+    }
+
+    .live-controls {
+      max-width: 720px;
+      margin: 10px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .live-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #1e293b;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+    }
+
+    .toggle-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-lbl input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+
+    .camera-fallback-alert {
+      background: #451a03;
+      border: 1px solid #d97706;
+      color: #fef3c7;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    /* =========================================================================
+       5. BATCH QUEUE, WORKSPACE, 3-COLUMN GUIDE & 12-CORNER CONTROLS
+       ========================================================================= */
+    .batch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .batch-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .batch-item {
+      flex: 0 0 auto;
+      min-width: 162px;
+      padding: 8px 10px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .batch-item.active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .batch-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .batch-item-name {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 142px;
+      margin: 2px 0;
+    }
+
+    .batch-score {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 860px) {
+      .work-grid {
+        grid-template-columns: 1.44fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 260px;
+      max-height: 78dvh;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .canvas-wrap.zoomed {
+      justify-content: flex-start;
+      touch-action: pan-x pan-y;
+    }
+
+    canvas#scanCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    .canvas-wrap.zoomed canvas#scanCanvas {
+      width: 155%;
+      max-width: none;
+    }
+
+    .tap-feedback-banner {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--blue-bg);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tap-feedback-banner.active-hit {
+      background: var(--emerald-bg);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .stat-box {
+      padding: 8px 6px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .col-health-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .col-pill {
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .ctrl-group {
+      margin-bottom: 12px;
+    }
+
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .select-box {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    @media (min-width: 480px) {
+      .dpad {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .lock-banner {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .lock-banner.unlocked {
+      background: var(--amber-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* Self-Learning Status Card */
+    .learn-card {
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+      border-color: #ddd6fe;
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .learn-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .learn-box {
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .learn-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    .learn-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. ANSWER KEY GRID (TAB 2)
+       ========================================================================= */
+    .key-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .key-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .key-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .key-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .key-col {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      background: #f8fafc;
+    }
+
+    .key-col-head {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .key-row:last-child {
+      border-bottom: none;
+    }
+
+    .q-num {
+      font-weight: 700;
+      font-size: 12px;
+      width: 24px;
+      color: var(--muted);
+    }
+
+    .opt-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .opt-btn {
+      width: 29px;
+      height: 31px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .opt-btn.sel {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       7. POP-UP CORRECTION MODAL, DOWNLOAD HELPER & RECAP TABLE
+       ========================================================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      z-index: 50;
+      padding: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92dvh;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+    }
+
+    .modal-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .review-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .rev-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    .rev-item.ok {
+      border-color: #86efac;
+      background: var(--emerald-bg);
+    }
+
+    .rev-item.bad {
+      border-color: #fca5a5;
+      background: var(--red-bg);
+    }
+
+    .rev-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .rev-opts {
+      display: flex;
+      gap: 2px;
+    }
+
+    .rev-opt {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .rev-opt.picked {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .tbl-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 540px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-ok {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .pill-warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-row input {
+      flex: 1;
+      min-width: 150px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .dl-preview-box {
+      width: 100%;
+      height: 120px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      resize: none;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <h1 class="title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M9 9l6 6M15 9l-6 6" />
+          </svg>
+          OMR Live &amp; Batch Scanner 50 Soal - SMK Karya Bhakti Brebes
+        </h1>
+        <span class="badge ok" id="keyBadge">Kunci: 50/50</span>
+      </div>
+      <div class="badges">
+        <span class="badge live">E-Anchor + Double-Line CV</span>
+        <span class="badge tpl-off" id="tplHeaderBadge">Template Kosong: Belum</span>
+        <span class="badge learn" id="headerLearnBadge">Model Terlatih: 0 Lembar</span>
+      </div>
+      <div class="mapel-row">
+        <label for="mapelInput">Mapel:</label>
+        <input id="mapelInput" type="text" value="Kreativitas, Inovasi dan Kewirausahaan (KIK) - XI DKV" oninput="saveConfig()" />
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">1. Scan &amp; Batch</button>
+      <button type="button" class="tab-btn" data-tab="key" onclick="switchTab('key')">2. Kunci (<span id="tabKeyCount">50</span>)</button>
+      <button type="button" class="tab-btn" data-tab="recap" onclick="switchTab('recap')">3. Rekap (<span id="tabRecapCount">0</span>)</button>
+    </nav>
+
+    <!-- =====================================================================
+         TAB 1: LIVE CAMERA REALTIME + TEMPLATE CALIBRATION + BATCH UPLOAD
+         ===================================================================== -->
+    <section id="tab-scan" class="panel active">
+      <div class="card">
+        <div class="btn-row">
+          <button type="button" class="btn btn-live" onclick="startLiveCamera()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="23 7 16 12 23 17 23 7" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            Live Kamera Realtime
+          </button>
+
+          <label class="btn btn-emerald">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Upload Banyak Lembar (Batch)
+            <input class="sr-file" type="file" accept="image/*" multiple onchange="handleFilesUpload(event)" />
+          </label>
+
+          <label class="btn btn-blue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            Foto Kamera HP
+            <input class="sr-file" type="file" accept="image/*" capture="environment" onchange="handleFilesUpload(event)" />
+          </label>
+
+          <button class="btn" type="button" onclick="runDemoSheet()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            Uji Simulasi
+          </button>
+        </div>
+
+        <!-- BLANK SHEET TEMPLATE CALIBRATION BAR (TEMPLATE SUBTRACTION) -->
+        <div class="tpl-bar">
+          <div class="tpl-info" id="tplStatusText">
+            <strong>Kalibrasi Lembar Kosong (Opsional, Akurasi Ekstra):</strong> Unggah 1 foto lembar jawaban kosong untuk menghapus tinta huruf cetak <code>A B C D E</code> secara otomatis.
+          </div>
+          <div class="tpl-controls">
+            <label class="btn btn-sm btn-cyan">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+              </svg>
+              Kalibrasi Lembar Kosong
+              <input class="sr-file" type="file" accept="image/*" onchange="handleBlankTemplateUpload(event)" />
+            </label>
+            <label class="toggle-lbl-dark" id="tplToggleWrap" style="display:none;">
+              <input type="checkbox" id="chkUseTemplate" checked onchange="onToggleUseTemplate(this.checked)" />
+              Subtraksi Template Aktif
+            </label>
+            <button type="button" class="btn btn-sm btn-red" id="btnClearTemplate" style="display:none;" onclick="clearBlankTemplate()">Hapus Template</button>
+          </div>
+        </div>
+
+        <div id="cameraFallbackAlert" class="camera-fallback-alert" style="margin-top:8px;">
+          <strong>Akses Live Kamera diblokir / non-HTTPS:</strong> Browser membatasi streaming kamera langsung (misalnya jika file dibuka lokal <code>file://</code>). Gunakan tombol biru <strong>Foto Kamera HP</strong> di atas untuk memotret langsung memakai kamera bawaan HP.
+        </div>
+
+        <div id="batchStatus" style="margin-top:8px;font-size:12px;color:var(--muted);">
+          Sistem mengunci garis ganda kop &amp; footer serta kisi 5 huruf dari tepi kanan <b>E &rarr; A</b> agar tidak pernah bergeser ke angka nomor soal.
+        </div>
+      </div>
+
+      <!-- DEDICATED REAL-TIME LIVE CAMERA VIEWPORT WITH ZOOMED ANSWER-BLOCK RETICLE -->
+      <div id="liveCameraCard" class="card live-card" style="display:none;">
+        <div class="live-header">
+          <div class="live-title">
+            <span class="pulse-dot"></span>
+            <span>Live Kamera OMR (Zoom Reticle Blok Jawaban 1–50)</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-amber" id="btnTorch" style="display:none;" onclick="toggleCameraTorch()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              Flash: OFF
+            </button>
+            <button type="button" class="btn btn-sm btn-red" onclick="stopLiveCamera()">Tutup Kamera</button>
+          </div>
+        </div>
+
+        <div class="live-viewport">
+          <video id="liveVideo" playsinline muted autoplay></video>
+          <canvas id="liveOverlayCanvas"></canvas>
+          <div id="shutterFlash" class="shutter-flash"></div>
+
+          <!-- Top Floating Telemetry Chips -->
+          <div class="live-hud-top">
+            <span class="hud-chip" id="hudFocus">Fokus: Menunggu...</span>
+            <span class="hud-chip" id="hudMotion">Gerakan: Menunggu...</span>
+            <span class="hud-chip" id="hudLock">E-Anchor 3 Kolom: Mencari...</span>
+            <span class="hud-chip" id="hudInferMs">CV: 0 ms</span>
+          </div>
+
+          <!-- Bottom Live Score & Stability Lock Progress Bar -->
+          <div class="live-hud-bottom">
+            <div class="hud-score-row">
+              <span id="hudLiveScore">Benar: 0/50 | Nilai: 0</span>
+              <span id="hudStabilityPct">Stabilitas Kunci: 0%</span>
+            </div>
+            <div class="stability-track">
+              <div class="stability-fill" id="stabilityFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="live-controls">
+          <div class="live-toggles">
+            <label class="toggle-lbl">
+              <input type="checkbox" id="chkAutoCapture" checked />
+              Auto-Tangkap Saat Stabil (4 Frame)
+            </label>
+            <label class="toggle-lbl">
+              <input type="checkbox" id="chkContinuousMode" />
+              Mode Scan Beruntun (Auto-Simpan ke Rekap)
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-emerald" style="flex:1;" onclick="captureLiveFrameNow()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="4" />
+              </svg>
+              Tangkap Sekarang
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HORIZONTAL BATCH QUEUE STRIP -->
+      <div id="batchSection" class="card" style="display:none;">
+        <div class="batch-bar">
+          <strong style="font-size:13px;">Antrean Hasil Scan (<span id="batchCount">0</span> Lembar)</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-dark" onclick="openModalForCurrent()">Edit / Pop-up Lembar Ini</button>
+            <button type="button" class="btn btn-sm btn-emerald" onclick="exportExcel()">Unduh Excel (.xlsx)</button>
+          </div>
+        </div>
+        <div class="batch-list" id="batchList"></div>
+      </div>
+
+      <!-- VISUAL WORKSPACE -->
+      <div id="workspace" class="work-grid" style="display:none;">
+        <div class="card">
+          <div class="canvas-toolbar">
+            <button type="button" class="btn btn-sm btn-emerald" id="btnTapMode" onclick="toggleTapMode()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+                <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+                <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+                <path d="M6 14v1a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-3a2 2 0 0 0-4 0" />
+              </svg>
+              Ketuk Jawaban di Gambar: AKTIF
+            </button>
+            <button type="button" class="btn btn-sm" id="btnZoomToggle" onclick="toggleCanvasZoom()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+              Zoom: 100%
+            </button>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="scanCanvas"></canvas>
+          </div>
+
+          <!-- Instant Tap-on-Image Recognition Feedback Banner -->
+          <div class="tap-feedback-banner" id="tapFeedbackBanner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span id="tapFeedbackText">Ketuk huruf opsi (A–E) di dalam salah satu dari 3 garis bantu kolom untuk menandai/mengoreksi langsung.</span>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--emerald)" id="stBenar">0</div>
+              <div class="stat-lbl">Benar</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--red)" id="stSalah">0</div>
+              <div class="stat-lbl">Salah</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--blue)" id="stNilai">0</div>
+              <div class="stat-lbl">Nilai</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--amber)" id="stWarn">0</div>
+              <div class="stat-lbl">Kosong/Ganda</div>
+            </div>
+          </div>
+
+          <!-- Per-Column Status Strip -->
+          <div class="col-health-grid">
+            <div class="col-pill" style="border-color:#2563eb;color:#1d4ed8;background:#eff6ff;" id="colStat1">Kolom 1 (1–20): -/20</div>
+            <div class="col-pill" style="border-color:#7c3aed;color:#6d28d9;background:#f5f3ff;" id="colStat2">Kolom 2 (21–40): -/20</div>
+            <div class="col-pill" style="border-color:#0891b2;color:#0e7490;background:#ecfeff;" id="colStat3">Kolom 3 (41–50): -/10</div>
+          </div>
+
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="exportAnnotatedPng()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Unduh Gambar Hasil (.png)
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Kontrol 3 Kolom &amp; 12 Titik Sudut</h3>
+
+          <!-- CORNER LOCK SAFETY CONTROL -->
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-sm btn-emerald" id="btnCornerLock" onclick="toggleCornerLock()" style="flex:1;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Sudut: Terkunci (Aman)
+            </button>
+          </div>
+          <div class="lock-banner" id="lockBanner">
+            Garis bantu 3 kolom selalu terlihat. Klik tombol di atas untuk membuka <b>12 titik sudut (TL/TR/BR/BL per kolom)</b> jika ingin menggeser sudut tiap kolom.
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Sensitivitas Silang (X / Slash)</span>
+              <span id="sensVal">1.00</span>
+            </div>
+            <input type="range" id="sensSlider" min="0.70" max="1.35" step="0.05" value="1.00" oninput="onSensChange(this.value)" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Target Kolom untuk D-Pad &amp; Klik 4 Sudut:</span>
+            </div>
+            <select id="targetColSelect" class="select-box" onchange="onTargetColChange(this.value)">
+              <option value="-1">Semua Kolom (Kolom 1, 2 &amp; 3)</option>
+              <option value="0">Kolom 1 Saja (Soal 1–20 • Biru)</option>
+              <option value="1">Kolom 2 Saja (Soal 21–40 • Ungu)</option>
+              <option value="2">Kolom 3 Saja (Soal 41–50 • Cyan)</option>
+            </select>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-sm btn-blue" onclick="reDetectCurrent(true)">Auto-Lock 3 Kolom Ulang</button>
+            <button type="button" class="btn btn-sm" id="btnPick4" onclick="togglePick4()">Klik 4 Sudut Kolom Terpilih</button>
+            <button type="button" class="btn btn-sm btn-red" id="btnResetManual" onclick="resetManualOverrides()">Reset Koreksi Manual (0)</button>
+            <button type="button" class="btn btn-sm btn-emerald" onclick="openModalForCurrent()">Buka Pop-up Simpan</button>
+          </div>
+
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+            Geser halus kolom terpilih (koreksi manual tetap dipertahankan):
+          </div>
+
+          <div class="dpad">
+            <button type="button" class="btn btn-sm" onclick="nudgeGrid(-0.004, 0)">&larr; Kiri</button>
+            <button type="button" class="btn btn-sm" onclick="nudgeGrid(0.004, 0)">Kanan &rarr;</button>
+            <button type="button" class="btn btn-sm" onclick="nudgeGrid(0, -0.004)">&uarr; Atas</button>
+            <button type="button" class="btn btn-sm" onclick="nudgeGrid(0, 0.004)">&darr; Bawah</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SELF-IMPROVING ADAPTIVE LEARNING STATUS CARD -->
+      <div class="card learn-card">
+        <div class="card-title">
+          <span>Status Pengembangan Model (Active Self-Learning)</span>
+          <span class="pill" style="background:#ede9fe;color:#6d28d9;" id="learnEngineTag">E-Anchor + FontBias Active</span>
+        </div>
+        <div class="learn-grid">
+          <div class="learn-box">
+            <div class="learn-val" id="lrSheets">0</div>
+            <div class="learn-lbl">Total Lembar Dipelajari</div>
+          </div>
+          <div class="learn-box">
+            <div class="learn-val" id="lrCorrections">0</div>
+            <div class="learn-lbl">Ketukan / Koreksi Guru</div>
+          </div>
+          <div class="learn-box">
+            <div class="learn-val" id="lrThresh">48.0</div>
+            <div class="learn-lbl">Ambang Adaptif Global</div>
+          </div>
+          <div class="learn-box">
+            <div class="learn-val" id="lrStability">92%</div>
+            <div class="learn-lbl">Skor Stabilitas Grid (%)</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="learnDetailText">
+          Prior Kolom: K1 (dx: 0.0, dy: 0.0, boost: 1.00x) | K2 (dx: 0.0, dy: 0.0, boost: 1.00x) | K3 (dx: 0.0, dy: 0.0, boost: 1.00x)
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-purple" onclick="exportModelJson()">Ekspor Model (.json)</button>
+          <label class="btn btn-sm">
+            Impor Model (.json)
+            <input class="sr-file" type="file" accept=".json,application/json" onchange="importModelJson(event)" />
+          </label>
+          <button type="button" class="btn btn-sm btn-red" onclick="resetSelfLearning()">Reset Pembelajaran</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: KUNCI JAWABAN
+         ===================================================================== -->
+    <section id="tab-key" class="panel">
+      <div class="card">
+        <div class="key-tools">
+          <button type="button" class="btn btn-sm btn-dark" onclick="loadDefaultKey()">Muat Kunci KIK XI DKV</button>
+          <button type="button" class="btn btn-sm btn-red" onclick="clearAllKeys()">Kosongkan</button>
+          <label style="font-size:12px;font-weight:700;margin-left:auto;display:flex;align-items:center;gap:6px;">
+            Skala Nilai:
+            <input id="scaleInput" type="number" value="100" min="10" max="1000" style="width:68px;padding:6px;border:1px solid var(--border);border-radius:6px;font-weight:700;" onchange="saveConfig(); regradeAllBatch();" />
+          </label>
+        </div>
+        <input id="bulkKeyInput" class="key-input" maxlength="50" placeholder="Ketik/tempel 50 huruf A-E..." oninput="onBulkKeyInput(this.value)" />
+        <div class="key-grid" id="keyGrid"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: REKAP NILAI
+         ===================================================================== -->
+    <section id="tab-recap" class="panel">
+      <div class="card">
+        <div class="batch-bar">
+          <strong style="font-size:14px;">Daftar Nilai Tersimpan (<span id="recapTotal">0</span>)</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-emerald" onclick="exportExcel()">Ekspor Excel (.xlsx)</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="exportCSV()">Ekspor CSV</button>
+            <button type="button" class="btn btn-sm btn-red" onclick="clearRecap()">Hapus Semua</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Urutan</th>
+                <th>Keterangan / File</th>
+                <th>Benar</th>
+                <th>Salah</th>
+                <th>Nilai</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recapBody">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data scan tersimpan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =======================================================================
+       POP-UP MODAL KOREKSI & SIMPAN
+       ======================================================================= -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle" style="font-size:14px;">Hasil Koreksi Lembar Jawaban</strong>
+        <button type="button" class="btn btn-sm" onclick="closeModal()" style="padding:4px 10px;min-height:32px;">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stat-strip" style="margin-top:0;">
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--emerald)" id="mBenar">0</div>
+            <div class="stat-lbl">Benar</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--red)" id="mSalah">0</div>
+            <div class="stat-lbl">Salah</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--blue)" id="mNilai">0</div>
+            <div class="stat-lbl">Nilai Akhir</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--amber)" id="mWarn">0</div>
+            <div class="stat-lbl">Kosong/Ganda</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+          Ketuk opsi huruf pada nomor soal di bawah jika ingin mengoreksi manual (<b>Hijau</b> = Benar, <b>Merah</b> = Salah / Tidak Sesuai):
+        </div>
+        <div class="review-grid" id="modalReviewGrid"></div>
+      </div>
+      <div class="modal-foot">
+        <div class="form-row">
+          <input id="scanOrderInput" type="text" placeholder="Urutan Scan (mis. Scan #1)" />
+          <input id="scanNoteInput" type="text" placeholder="Keterangan / Nama Siswa (opsional)" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" onclick="closeModal()">Tutup</button>
+          <button type="button" class="btn btn-sm btn-emerald" onclick="saveCurrentToRecap()">Simpan Nilai &amp; Latih Model</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MULTI-TIER DOWNLOAD & EXPORT HELPER MODAL (ANDROID / WEBVIEW SAFE)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="downloadModal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <strong id="dlModalTitle" style="font-size:14px;">Unduh &amp; Simpan Hasil</strong>
+        <button type="button" class="btn btn-sm" onclick="closeDownloadModal()" style="padding:4px 10px;min-height:32px;">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="dlModalDesc">
+          File siap disimpan. Jika unduhan otomatis diblokir oleh browser HP/WebView, gunakan tombol langsung atau opsi Bagikan di bawah:
+        </div>
+
+        <div class="btn-row" style="flex-direction:column;">
+          <a id="dlDirectLink" class="btn btn-emerald" href="#" download="Rekap_Nilai_OMR.xlsx" style="text-decoration:none;width:100%;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Ketuk di sini jika unduhan otomatis tidak muncul
+          </a>
+
+          <button type="button" class="btn btn-blue" id="btnShareFile" style="width:100%;" onclick="shareExportedPayload()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            Bagikan / Simpan ke HP (Drive / WA)
+          </button>
+
+          <button type="button" class="btn" id="btnCopyTsv" style="width:100%;" onclick="copyExportTsvToClipboard()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            Salin Tabel (Paste ke Excel / Sheets)
+          </button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);">Pratinjau Data (CSV / TSV - Bisa Disalin Manual):</div>
+          <textarea id="dlPreviewBox" class="dl-preview-box" readonly onclick="this.select()"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot" style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-sm btn-dark" onclick="closeDownloadModal()">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, 3 INDEPENDENT COLUMN SPECS, FONT-WEIGHT PRIORS & STATE
+       ========================================================================= */
+    const STORAGE_KEY = "omr_kb_brebes_live_v6";
+    const MODEL_STORAGE_KEY = "omr_self_learning_v2";
+    const TEMPLATE_STORAGE_KEY = "omr_blank_template_v1";
+    const DEFAULT_KEY_STR = "BDCDCBEAEBCDDDABCCDBECDDBBBBACBCDCBACCBABCCBBBCBBC";
+    const OPTS = ["A", "B", "C", "D", "E"];
+    const OPT_REL_X = [0.00, 0.25, 0.50, 0.75, 1.00];
+
+    // Printed font-weight compensation multipliers (B, D, E have ~25-32% heavier ink than A, C)
+    const FONT_WEIGHT_FACTOR = {
+      A: 1.08,
+      B: 0.88,
+      C: 1.06,
+      D: 0.90,
+      E: 0.89
+    };
+
+    const COL_DEFS = [
+      {
+        id: 0,
+        shortLabel: "Kolom 1 (1–20)",
+        qStart: 0,
+        qCount: 20,
+        maxRow: 20,
+        color: "#2563eb",
+        fillTint: "rgba(37, 99, 235, 0.04)",
+        nomX1: 0.1450,
+        nomX2: 0.3232,
+        nomY1: 0.3010,
+        nomY2: 0.8805,
+        patchW: 360,
+        patchH: 1000
+      },
+      {
+        id: 1,
+        shortLabel: "Kolom 2 (21–40)",
+        qStart: 20,
+        qCount: 20,
+        maxRow: 20,
+        color: "#7c3aed",
+        fillTint: "rgba(124, 58, 237, 0.04)",
+        nomX1: 0.4457,
+        nomX2: 0.6238,
+        nomY1: 0.3010,
+        nomY2: 0.8805,
+        patchW: 360,
+        patchH: 1000
+      },
+      {
+        id: 2,
+        shortLabel: "Kolom 3 (41–50)",
+        qStart: 40,
+        qCount: 10,
+        maxRow: 10,
+        color: "#0891b2",
+        fillTint: "rgba(8, 145, 178, 0.04)",
+        nomX1: 0.7468,
+        nomX2: 0.9250,
+        nomY1: 0.3010,
+        nomY2: 0.5755, // Isolated to rows 1..10 above SELAMAT MENGERJAKAN box
+        patchW: 360,
+        patchH: 520
+      }
+    ];
+
+    function createDefaultModel() {
+      return {
+        version: 4,
+        sheetsLearned: 0,
+        teacherCorrections: 0,
+        colPriors: [
+          { dx: 0, dy: 0, rowDy: Array(20).fill(0) },
+          { dx: 0, dy: 0, rowDy: Array(20).fill(0) },
+          { dx: 0, dy: 0, rowDy: Array(10).fill(0) }
+        ],
+        colSensBoost: [1.0, 1.0, 1.0],
+        blankLetterInk: 22.0,
+        markedCrossInk: 76.0,
+        adaptiveThresh: 48.0,
+        stabilityScore: 92.0
+      };
+    }
+
+    let model = createDefaultModel();
+
+    // Blank sheet template subtraction state (stores packed bitmasks per column patch)
+    let blankTemplate = {
+      active: false,
+      enabled: true,
+      name: "",
+      colMasks: null // Array(3) of Uint8Array dilated printed-letter ink masks
+    };
+
+    let state = {
+      keys: DEFAULT_KEY_STR.split(""),
+      scale: 100,
+      sensitivity: 1.0,
+      recap: [],
+      batch: [],
+      activeIdx: -1,
+      cornersLocked: true,
+      draggingHandle: null,
+      targetCol: -1,
+      pick4Step: -1,
+      pick4ColIdx: 0,
+      tapMode: true,
+      zoomed: false
+    };
+
+    /* =========================================================================
+       2. PRE-ALLOCATED REAL-TIME CV BUFFER POOL (ZERO GC LAG ON MOBILE)
+       ========================================================================= */
+    const cvPool = {
+      maxPixels: 960 * 960,
+      gray: new Uint8Array(960 * 960),
+      prevGray: new Uint8Array(960 * 960),
+      hasPrevGray: false,
+      prevW: 0,
+      prevH: 0,
+      integ: new Uint32Array((960 + 1) * (960 + 1)),
+      bin: new Uint8Array(960 * 960),
+      rowProf: new Float32Array(960),
+      colProf: new Float32Array(960),
+      workCanvas: document.createElement("canvas"),
+      workCtx: null
+    };
+    cvPool.workCtx = cvPool.workCanvas.getContext("2d", { willReadFrequently: true });
+
+    let liveState = {
+      active: false,
+      stream: null,
+      videoTrack: null,
+      torchOn: false,
+      rafId: 0,
+      lastInferTime: 0,
+      inferIntervalMs: 150,
+      latestDet: null,
+      latestColCorners: null,
+      latestGrade: { benar: 0, salah: 0, nilai: 0, warn: 50 },
+      latestFocusSharp: false,
+      latestFocusVar: 0,
+      latestMotionStable: false,
+      latestMotionDiff: 99,
+      latestColumnsLocked: false,
+      stableStreak: 0,
+      prevAnswers: null,
+      prevBenar: -1,
+      cooldownUntil: 0,
+      capturing: false
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function playShutterChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       3. INITIALIZATION, PERSISTENCE & BLANK TEMPLATE STORAGE
+       ========================================================================= */
+    (function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) {
+          if (Array.isArray(saved.keys) && saved.keys.length === 50) state.keys = saved.keys;
+          if (saved.scale) state.scale = Number(saved.scale) || 100;
+          if (Array.isArray(saved.recap)) state.recap = saved.recap;
+          if (saved.mapel) document.getElementById("mapelInput").value = saved.mapel;
+        }
+        const savedModel = JSON.parse(localStorage.getItem(MODEL_STORAGE_KEY) || "null");
+        if (savedModel && Array.isArray(savedModel.colPriors) && savedModel.colPriors.length === 3) {
+          model = { ...createDefaultModel(), ...savedModel };
+          if (!Array.isArray(model.colSensBoost) || model.colSensBoost.length !== 3) {
+            model.colSensBoost = [1.0, 1.0, 1.0];
+          }
+        }
+        const savedTpl = JSON.parse(localStorage.getItem(TEMPLATE_STORAGE_KEY) || "null");
+        if (savedTpl && Array.isArray(savedTpl.b64Masks) && savedTpl.b64Masks.length === 3) {
+          blankTemplate.active = true;
+          blankTemplate.enabled = savedTpl.enabled !== false;
+          blankTemplate.name = savedTpl.name || "Lembar_Kosong";
+          blankTemplate.colMasks = savedTpl.b64Masks.map((b64, idx) =>
+            unpackBitMaskFromBase64(b64, COL_DEFS[idx].patchW * COL_DEFS[idx].patchH)
+          );
+        }
+      } catch (e) {}
+
+      document.getElementById("scaleInput").value = state.scale;
+      renderKeyGrid();
+      renderRecapTable();
+      updateTemplateUI();
+      updateLearningUI();
+      updateCornerLockUI();
+      setupCanvasPointer();
+    })();
+
+    function saveConfig() {
+      state.scale = Number(document.getElementById("scaleInput").value) || 100;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          keys: state.keys,
+          scale: state.scale,
+          recap: state.recap,
+          mapel: document.getElementById("mapelInput").value
+        }));
+      } catch (e) {}
+      updateKeyCounters();
+    }
+
+    function saveModel() {
+      try {
+        localStorage.setItem(MODEL_STORAGE_KEY, JSON.stringify(model));
+      } catch (e) {}
+      updateLearningUI();
+    }
+
+    function packBitMaskToBase64(maskUint8) {
+      const byteLen = Math.ceil(maskUint8.length / 8);
+      const packed = new Uint8Array(byteLen);
+      for (let i = 0; i < maskUint8.length; i++) {
+        if (maskUint8[i]) packed[i >> 3] |= (1 << (i & 7));
+      }
+      return uint8ArrayToBase64(packed);
+    }
+
+    function unpackBitMaskFromBase64(b64, totalLen) {
+      const binStr = atob(b64);
+      const out = new Uint8Array(totalLen);
+      for (let i = 0; i < totalLen; i++) {
+        const byteIdx = i >> 3;
+        if (byteIdx < binStr.length) {
+          out[i] = (binStr.charCodeAt(byteIdx) >> (i & 7)) & 1;
+        }
+      }
+      return out;
+    }
+
+    function dilateBinaryPatch(pBin, patchW, patchH, rad = 2) {
+      const out = new Uint8Array(patchW * patchH);
+      for (let y = 0; y < patchH; y++) {
+        const y1 = Math.max(0, y - rad);
+        const y2 = Math.min(patchH - 1, y + rad);
+        const rOut = y * patchW;
+        for (let x = 0; x < patchW; x++) {
+          const x1 = Math.max(0, x - rad);
+          const x2 = Math.min(patchW - 1, x + rad);
+          let hit = 0;
+          for (let yy = y1; yy <= y2 && !hit; yy++) {
+            const rIn = yy * patchW;
+            for (let xx = x1; xx <= x2; xx++) {
+              if (pBin[rIn + xx]) {
+                hit = 1;
+                break;
+              }
+            }
+          }
+          out[rOut + x] = hit;
+        }
+      }
+      return out;
+    }
+
+    function updateTemplateUI() {
+      const badge = document.getElementById("tplHeaderBadge");
+      const infoEl = document.getElementById("tplStatusText");
+      const toggleWrap = document.getElementById("tplToggleWrap");
+      const clearBtn = document.getElementById("btnClearTemplate");
+      const chk = document.getElementById("chkUseTemplate");
+
+      if (blankTemplate.active && blankTemplate.colMasks) {
+        badge.textContent = blankTemplate.enabled ? "Template Kosong: Aktif" : "Template Kosong: Nonaktif";
+        badge.className = "badge " + (blankTemplate.enabled ? "tpl-on" : "tpl-off");
+        infoEl.innerHTML = `<strong>Template Kosong Terkalibrasi (${escapeHtml(blankTemplate.name)}):</strong> Tinta huruf cetak <code>A B C D E</code> dihapus otomatis sebelum skor dihitung.`;
+        toggleWrap.style.display = "inline-flex";
+        clearBtn.style.display = "inline-flex";
+        chk.checked = blankTemplate.enabled;
+      } else {
+        badge.textContent = "Template Kosong: Belum";
+        badge.className = "badge tpl-off";
+        infoEl.innerHTML = `<strong>Kalibrasi Lembar Kosong (Opsional, Akurasi Ekstra):</strong> Unggah 1 foto lembar jawaban kosong untuk menghapus tinta huruf cetak <code>A B C D E</code> secara otomatis.`;
+        toggleWrap.style.display = "none";
+        clearBtn.style.display = "none";
+      }
+    }
+
+    async function handleBlankTemplateUpload(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      evt.target.value = "";
+      if (!file) return;
+
+      try {
+        showToast("Mengkalibrasi template lembar kosong...");
+        const imgData = await loadAndDownscaleImage(file, 1500);
+        const gray = getGrayscale(imgData.canvas, imgData.w, imgData.h);
+        const bin = adaptiveThresholdStatic(gray, imgData.w, imgData.h, 18, 0.13);
+        const colCorners = locateDoubleLineAndEAnchoredColumns(bin, imgData.w, imgData.h);
+
+        const colMasks = COL_DEFS.map(colDef => {
+          const pBin = warpColumnPatch(bin, imgData.w, imgData.h, colCorners[colDef.id], colDef.patchW, colDef.patchH);
+          return dilateBinaryPatch(pBin, colDef.patchW, colDef.patchH, 2);
+        });
+
+        blankTemplate.active = true;
+        blankTemplate.enabled = true;
+        blankTemplate.name = file.name.replace(/\.[^.]+$/, "");
+        blankTemplate.colMasks = colMasks;
+
+        try {
+          localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify({
+            enabled: true,
+            name: blankTemplate.name,
+            b64Masks: colMasks.map(m => packBitMaskToBase64(m))
+          }));
+        } catch (e) {}
+
+        updateTemplateUI();
+        if (state.activeIdx >= 0) reDetectCurrent(false);
+        showToast("Kalibrasi Lembar Kosong berhasil disimpan! Huruf cetak otomatis disaring.");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal memproses foto lembar kosong.");
+      }
+    }
+
+    function onToggleUseTemplate(checked) {
+      blankTemplate.enabled = Boolean(checked);
+      try {
+        const savedTpl = JSON.parse(localStorage.getItem(TEMPLATE_STORAGE_KEY) || "null");
+        if (savedTpl) {
+          savedTpl.enabled = blankTemplate.enabled;
+          localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(savedTpl));
+        }
+      } catch (e) {}
+      updateTemplateUI();
+      if (state.activeIdx >= 0) reDetectCurrent(false);
+    }
+
+    function clearBlankTemplate() {
+      blankTemplate.active = false;
+      blankTemplate.colMasks = null;
+      try {
+        localStorage.removeItem(TEMPLATE_STORAGE_KEY);
+      } catch (e) {}
+      updateTemplateUI();
+      if (state.activeIdx >= 0) reDetectCurrent(false);
+      showToast("Template lembar kosong dihapus.");
+    }
+
+    function updateLearningUI() {
+      document.getElementById("headerLearnBadge").textContent = `Model Terlatih: ${model.sheetsLearned} Lembar`;
+      document.getElementById("lrSheets").textContent = model.sheetsLearned;
+      document.getElementById("lrCorrections").textContent = model.teacherCorrections;
+      document.getElementById("lrThresh").textContent = model.adaptiveThresh.toFixed(1);
+      document.getElementById("lrStability").textContent = `${Math.round(model.stabilityScore)}%`;
+
+      const p0 = model.colPriors[0];
+      const p1 = model.colPriors[1];
+      const p2 = model.colPriors[2];
+      const b = model.colSensBoost;
+      document.getElementById("learnDetailText").textContent =
+        `Prior Kolom: K1 (dx: ${p0.dx.toFixed(1)}, dy: ${p0.dy.toFixed(1)}, boost: ${b[0].toFixed(2)}x) | ` +
+        `K2 (dx: ${p1.dx.toFixed(1)}, dy: ${p1.dy.toFixed(1)}, boost: ${b[1].toFixed(2)}x) | ` +
+        `K3 (dx: ${p2.dx.toFixed(1)}, dy: ${p2.dy.toFixed(1)}, boost: ${b[2].toFixed(2)}x)`;
+    }
+
+    function updateCornerLockUI() {
+      const btn = document.getElementById("btnCornerLock");
+      const banner = document.getElementById("lockBanner");
+      if (state.cornersLocked) {
+        btn.classList.remove("btn-amber");
+        btn.classList.add("btn-emerald");
+        btn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Sudut: Terkunci (Aman)`;
+        banner.classList.remove("unlocked");
+        banner.innerHTML = `Garis bantu 3 kolom selalu terlihat. Klik tombol di atas untuk membuka <b>12 titik sudut (TL/TR/BR/BL per kolom)</b> jika ingin menggeser sudut tiap kolom.`;
+      } else {
+        btn.classList.remove("btn-emerald");
+        btn.classList.add("btn-amber");
+        btn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+          </svg>
+          Sudut: Bebas Geser (12 Titik)`;
+        banner.classList.add("unlocked");
+        banner.innerHTML = `Mode <b>12 Titik Sudut</b> aktif: seret titik <b>TL, TR, BR, BL</b> di luar masing-masing kolom (&gt;8px) untuk menyesuaikan sudut kolom tersebut secara terpisah.`;
+      }
+      const item = state.batch[state.activeIdx];
+      if (item) drawOverlayCanvas(item);
+    }
+
+    function toggleCornerLock() {
+      state.cornersLocked = !state.cornersLocked;
+      if (state.cornersLocked && state.pick4Step >= 0) {
+        state.pick4Step = -1;
+        document.getElementById("btnPick4").textContent = "Klik 4 Sudut Kolom Terpilih";
+      }
+      updateCornerLockUI();
+      showToast(state.cornersLocked ? "12 titik sudut dikunci aman." : "12 titik sudut dibuka (4 per kolom) — silakan seret titik yang diinginkan.");
+    }
+
+    function onTargetColChange(val) {
+      state.targetCol = Number(val);
+      const item = state.batch[state.activeIdx];
+      if (item) drawOverlayCanvas(item);
+    }
+
+    function switchTab(name) {
+      if (name !== "scan" && liveState.active) {
+        stopLiveCamera();
+      }
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      if (name === "key") renderKeyGrid();
+      if (name === "recap") renderRecapTable();
+    }
+
+    /* =========================================================================
+       4. REAL-TIME LIVE CAMERA ENGINE (ZOOMED ANSWER-BLOCK RETICLE)
+       ========================================================================= */
+    async function startLiveCamera() {
+      const alertBox = document.getElementById("cameraFallbackAlert");
+      alertBox.style.display = "none";
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alertBox.style.display = "block";
+        showToast("Browser tidak mendukung Live Kamera. Gunakan Foto Kamera HP.");
+        return;
+      }
+
+      if (liveState.active) {
+        stopLiveCamera();
+      }
+
+      const video = document.getElementById("liveVideo");
+      let stream = null;
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 1600 }
+          },
+          audio: false
+        });
+      } catch (err1) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } catch (err2) {
+          console.warn("Live camera failed:", err2);
+          alertBox.style.display = "block";
+          showToast("Izin kamera ditolak / non-HTTPS. Gunakan tombol Foto Kamera HP.");
+          return;
+        }
+      }
+
+      liveState.stream = stream;
+      liveState.videoTrack = stream.getVideoTracks()[0] || null;
+      liveState.torchOn = false;
+      liveState.active = true;
+      liveState.lastInferTime = 0;
+      liveState.stableStreak = 0;
+      liveState.prevAnswers = null;
+      liveState.prevBenar = -1;
+      liveState.cooldownUntil = Date.now() + 700;
+      cvPool.hasPrevGray = false;
+
+      const btnTorch = document.getElementById("btnTorch");
+      btnTorch.style.display = "none";
+      if (liveState.videoTrack && typeof liveState.videoTrack.getCapabilities === "function") {
+        try {
+          const caps = liveState.videoTrack.getCapabilities();
+          if (caps && caps.torch) {
+            btnTorch.style.display = "inline-flex";
+            btnTorch.textContent = "Flash: OFF";
+          }
+        } catch (e) {}
+      }
+
+      video.srcObject = stream;
+      try {
+        await video.play();
+      } catch (e) {}
+
+      document.getElementById("liveCameraCard").style.display = "block";
+      document.getElementById("liveCameraCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      liveState.rafId = requestAnimationFrame(liveRenderLoop);
+      showToast("Live Kamera Realtime aktif! Sejajarkan garis kop atas & footer bawah ke bingkai bidik.");
+    }
+
+    function stopLiveCamera() {
+      liveState.active = false;
+      if (liveState.rafId) {
+        cancelAnimationFrame(liveState.rafId);
+        liveState.rafId = 0;
+      }
+      if (liveState.stream) {
+        liveState.stream.getTracks().forEach(t => t.stop());
+        liveState.stream = null;
+      }
+      liveState.videoTrack = null;
+      const video = document.getElementById("liveVideo");
+      if (video) video.srcObject = null;
+      document.getElementById("liveCameraCard").style.display = "none";
+    }
+
+    async function toggleCameraTorch() {
+      if (!liveState.videoTrack) return;
+      try {
+        liveState.torchOn = !liveState.torchOn;
+        await liveState.videoTrack.applyConstraints({
+          advanced: [{ torch: liveState.torchOn }]
+        });
+        document.getElementById("btnTorch").textContent = liveState.torchOn ? "Flash: ON" : "Flash: OFF";
+      } catch (e) {
+        showToast("Perangkat tidak mendukung kontrol flash.");
+      }
+    }
+
+    function computeFocusLaplacianVariance(gray, w, h) {
+      const x1 = Math.floor(w * 0.14);
+      const x2 = Math.floor(w * 0.90);
+      const y1 = Math.floor(h * 0.25);
+      const y2 = Math.floor(h * 0.88);
+      let sum = 0;
+      let sumSq = 0;
+      let count = 0;
+
+      for (let y = y1; y < y2; y += 2) {
+        const off = y * w;
+        for (let x = x1; x < x2; x += 2) {
+          const idx = off + x;
+          const lap = (gray[idx] << 2) - gray[idx - 1] - gray[idx + 1] - gray[idx - w] - gray[idx + w];
+          sum += lap;
+          sumSq += lap * lap;
+          count++;
+        }
+      }
+      if (count < 10) return 0;
+      const mean = sum / count;
+      return (sumSq / count) - (mean * mean);
+    }
+
+    function computeMotionDiff(gray, w, h) {
+      if (!cvPool.hasPrevGray || cvPool.prevW !== w || cvPool.prevH !== h) {
+        cvPool.prevGray.set(gray.subarray(0, w * h));
+        cvPool.hasPrevGray = true;
+        cvPool.prevW = w;
+        cvPool.prevH = h;
+        return 99;
+      }
+      const prev = cvPool.prevGray;
+      let diffSum = 0;
+      let count = 0;
+      for (let y = Math.floor(h * 0.22); y < Math.floor(h * 0.88); y += 4) {
+        const off = y * w;
+        for (let x = Math.floor(w * 0.12); x < Math.floor(w * 0.92); x += 4) {
+          diffSum += Math.abs(gray[off + x] - prev[off + x]);
+          count++;
+        }
+      }
+      prev.set(gray.subarray(0, w * h));
+      return count > 0 ? diffSum / count : 99;
+    }
+
+    function runLiveInferenceTick(video) {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return;
+
+      const t0 = performance.now();
+      const maxEdge = 960;
+      const scale = Math.min(1, maxEdge / Math.max(vw, vh));
+      const w = Math.max(240, Math.round(vw * scale));
+      const h = Math.max(320, Math.round(vh * scale));
+
+      if (cvPool.workCanvas.width !== w || cvPool.workCanvas.height !== h) {
+        cvPool.workCanvas.width = w;
+        cvPool.workCanvas.height = h;
+      }
+
+      cvPool.workCtx.drawImage(video, 0, 0, w, h);
+      const rgba = cvPool.workCtx.getImageData(0, 0, w, h).data;
+      const totalPx = w * h;
+      const gray = cvPool.gray;
+
+      for (let i = 0, p = 0; i < totalPx; i++, p += 4) {
+        gray[i] = (rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29) >> 8;
+      }
+
+      const focusVar = computeFocusLaplacianVariance(gray, w, h);
+      const motionDiff = computeMotionDiff(gray, w, h);
+      const isSharp = focusVar >= 90;
+      const isStill = motionDiff <= 5.5;
+
+      const bin = adaptiveThresholdPooled(gray, w, h, 14, 0.13);
+      const colCorners = locateDoubleLineAndEAnchoredColumns(bin, w, h);
+      const det = detectThreeColumnsIndependently(bin, w, h, colCorners, state.sensitivity);
+      const grade = gradeAnswers(det.answers);
+
+      const validTotal = det.colTelemetry.reduce((s, c) => s + c.validCount, 0);
+      const columnsLocked = validTotal >= 32;
+
+      liveState.latestDet = det;
+      liveState.latestColCorners = colCorners;
+      liveState.latestGrade = grade;
+      liveState.latestFocusSharp = isSharp;
+      liveState.latestFocusVar = focusVar;
+      liveState.latestMotionStable = isStill;
+      liveState.latestMotionDiff = motionDiff;
+      liveState.latestColumnsLocked = columnsLocked;
+
+      let sameCount = 0;
+      if (liveState.prevAnswers && liveState.prevAnswers.length === 50) {
+        for (let i = 0; i < 50; i++) {
+          if (det.answers[i] === liveState.prevAnswers[i]) sameCount++;
+        }
+      }
+
+      const isConsistentTick =
+        isSharp &&
+        isStill &&
+        columnsLocked &&
+        sameCount >= 47 &&
+        grade.benar === liveState.prevBenar;
+
+      if (isConsistentTick && Date.now() >= liveState.cooldownUntil) {
+        liveState.stableStreak = Math.min(4, liveState.stableStreak + 1);
+      } else {
+        liveState.stableStreak = Math.max(0, liveState.stableStreak - 1);
+      }
+
+      liveState.prevAnswers = [...det.answers];
+      liveState.prevBenar = grade.benar;
+
+      const inferMs = Math.max(1, Math.round(performance.now() - t0));
+      updateLiveHudUI(inferMs);
+
+      const autoCapEnabled = document.getElementById("chkAutoCapture").checked;
+      if (autoCapEnabled && liveState.stableStreak >= 4 && !liveState.capturing && Date.now() >= liveState.cooldownUntil) {
+        liveState.stableStreak = 0;
+        captureLiveFrameNow();
+      }
+    }
+
+    function updateLiveHudUI(inferMs) {
+      const fEl = document.getElementById("hudFocus");
+      fEl.textContent = liveState.latestFocusSharp
+        ? `Fokus: Tajam (${Math.round(liveState.latestFocusVar)})`
+        : `Fokus: Buram (${Math.round(liveState.latestFocusVar)})`;
+      fEl.className = "hud-chip " + (liveState.latestFocusSharp ? "good" : "warn");
+
+      const mEl = document.getElementById("hudMotion");
+      mEl.textContent = liveState.latestMotionStable ? "Gerakan: Stabil" : "Gerakan: Goyah";
+      mEl.className = "hud-chip " + (liveState.latestMotionStable ? "good" : "warn");
+
+      const lEl = document.getElementById("hudLock");
+      lEl.textContent = liveState.latestColumnsLocked ? "E-Anchor 3 Kolom: Terkunci" : "E-Anchor 3 Kolom: Mencari...";
+      lEl.className = "hud-chip " + (liveState.latestColumnsLocked ? "good" : "bad");
+
+      document.getElementById("hudInferMs").textContent = `CV: ${inferMs} ms`;
+      document.getElementById("hudLiveScore").textContent =
+        `Benar: ${liveState.latestGrade.benar}/50 | Nilai: ${liveState.latestGrade.nilai}`;
+
+      const pct = Math.round((liveState.stableStreak / 4) * 100);
+      document.getElementById("hudStabilityPct").textContent = `Stabilitas Kunci: ${pct}%`;
+      document.getElementById("stabilityFill").style.width = `${pct}%`;
+    }
+
+    function liveRenderLoop(timestamp) {
+      if (!liveState.active) return;
+      const video = document.getElementById("liveVideo");
+      const overlay = document.getElementById("liveOverlayCanvas");
+
+      if (video.readyState >= 2) {
+        if (timestamp - liveState.lastInferTime >= liveState.inferIntervalMs) {
+          liveState.lastInferTime = timestamp;
+          runLiveInferenceTick(video);
+        }
+        drawLiveArOverlay(video, overlay);
+      }
+      liveState.rafId = requestAnimationFrame(liveRenderLoop);
+    }
+
+    function drawLiveArOverlay(video, overlay) {
+      const cw = overlay.clientWidth || 360;
+      const ch = overlay.clientHeight || 480;
+      if (overlay.width !== cw || overlay.height !== ch) {
+        overlay.width = cw;
+        overlay.height = ch;
+      }
+      const ctx = overlay.getContext("2d");
+      ctx.clearRect(0, 0, cw, ch);
+
+      const vw = video.videoWidth || 1280;
+      const vh = video.videoHeight || 1600;
+      const scale = Math.max(cw / vw, ch / vh);
+      const dispW = vw * scale;
+      const dispH = vh * scale;
+      const offX = (cw - dispW) * 0.5;
+      const offY = (ch - dispH) * 0.5;
+      const toScreen = (nx, ny) => ({
+        x: offX + nx * dispW,
+        y: offY + ny * dispH
+      });
+
+      // Zoomed Answer-Block Target Reticle (frames the 3-column block tightly between kop & footer)
+      const rTL = toScreen(0.06, 0.21);
+      const rBR = toScreen(0.95, 0.91);
+      const rx1 = Math.max(8, rTL.x);
+      const ry1 = Math.max(42, rTL.y);
+      const rx2 = Math.min(cw - 8, rBR.x);
+      const ry2 = Math.min(ch - 52, rBR.y);
+      const bLen = Math.min(cw, ch) * 0.065;
+
+      // Dim outside reticle slightly to guide user to zoom in on the 50-question block
+      ctx.fillStyle = "rgba(2, 6, 23, 0.36)";
+      ctx.fillRect(0, 0, cw, ry1);
+      ctx.fillRect(0, ry2, cw, ch - ry2);
+
+      // Horizontal Double-Line Alignment Guides at Top & Bottom of Reticle
+      ctx.strokeStyle = liveState.latestColumnsLocked ? "rgba(16, 185, 129, 0.92)" : "rgba(56, 189, 248, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(rx1, ry1 + bLen); ctx.lineTo(rx1, ry1); ctx.lineTo(rx1 + bLen, ry1);
+      ctx.moveTo(rx2 - bLen, ry1); ctx.lineTo(rx2, ry1); ctx.lineTo(rx2, ry1 + bLen);
+      ctx.moveTo(rx2, ry2 - bLen); ctx.lineTo(rx2, ry2); ctx.lineTo(rx2 - bLen, ry2);
+      ctx.moveTo(rx1 + bLen, ry2); ctx.lineTo(rx1, ry2); ctx.lineTo(rx1, ry2 - bLen);
+      ctx.stroke();
+
+      // Subtle dashed alignment lines for Kop Header Line & Footer Line
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rx1 + 14, ry1 + 10); ctx.lineTo(rx2 - 14, ry1 + 10);
+      ctx.moveTo(rx1 + 14, ry2 - 10); ctx.lineTo(rx2 - 14, ry2 - 10);
+      ctx.stroke();
+      ctx.restore();
+
+      if (!liveState.latestColCorners || !liveState.latestDet) return;
+
+      COL_DEFS.forEach(colDef => {
+        const quad = liveState.latestColCorners[colDef.id].map(c => toScreen(c.x, c.y));
+        const cx = (quad[0].x + quad[1].x + quad[2].x + quad[3].x) * 0.25;
+        const cy = (quad[0].y + quad[1].y + quad[2].y + quad[3].y) * 0.25;
+        const padPx = 8;
+        const gq = quad.map(pt => ({
+          x: pt.x + (pt.x < cx ? -padPx : padPx),
+          y: pt.y + (pt.y < cy ? -padPx : padPx)
+        }));
+
+        ctx.save();
+        ctx.strokeStyle = colDef.color;
+        ctx.fillStyle = colDef.fillTint;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(gq[0].x, gq[0].y);
+        ctx.lineTo(gq[1].x, gq[1].y);
+        ctx.lineTo(gq[2].x, gq[2].y);
+        ctx.lineTo(gq[3].x, gq[3].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      const rad = Math.max(6, cw * 0.014);
+      const det = liveState.latestDet;
+      det.details.forEach((d, idx) => {
+        const ans = det.answers[idx];
+        if (!ans) return;
+        const key = state.keys[idx];
+        const pt = d.points.find(p => p.opt === ans);
+        if (!pt) return;
+
+        const colDef = COL_DEFS[d.colId];
+        const [tl, tr, br, bl] = liveState.latestColCorners[d.colId];
+        const padX = 28;
+        const padY = 28;
+        const u = (pt.cx - padX) / (colDef.patchW - 2 * padX);
+        const v = (pt.cy - padY) / (colDef.patchH - 2 * padY);
+        const lx = tl.x + (bl.x - tl.x) * v;
+        const ly = tl.y + (bl.y - tl.y) * v;
+        const rx = tr.x + (br.x - tr.x) * v;
+        const ry = tr.y + (br.y - tr.y) * v;
+        const scr = toScreen(lx + (rx - lx) * u, ly + (ry - ly) * u);
+
+        const isCorrect = Boolean(key && ans === key);
+        ctx.strokeStyle = isCorrect ? "#22c55e" : "#ef4444";
+        ctx.fillStyle = isCorrect ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(scr.x, scr.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    async function captureLiveFrameNow() {
+      const video = document.getElementById("liveVideo");
+      if (!liveState.active || !video.videoWidth || liveState.capturing) return;
+
+      liveState.capturing = true;
+      playShutterChime();
+      const flashEl = document.getElementById("shutterFlash");
+      flashEl.classList.add("flash");
+      setTimeout(() => flashEl.classList.remove("flash"), 160);
+
+      try {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const maxDim = 1450;
+        const s = Math.min(1, maxDim / Math.max(vw, vh));
+        const w = Math.round(vw * s);
+        const h = Math.round(vh * s);
+
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        off.getContext("2d", { willReadFrequently: true }).drawImage(video, 0, 0, w, h);
+
+        const scanNo = state.batch.length + 1;
+        const fileName = `LiveScan_${String(scanNo).padStart(2, "0")}.jpg`;
+        const item = processSheetImage({ canvas: off, w, h }, fileName, true);
+        state.batch.push(item);
+
+        const continuous = document.getElementById("chkContinuousMode").checked;
+        document.getElementById("batchSection").style.display = "block";
+        document.getElementById("workspace").style.display = "grid";
+        selectBatchItem(state.batch.length - 1);
+        renderBatchList();
+
+        if (continuous) {
+          const nextOrder = state.recap.length + 1;
+          const recId = "rec_live_" + Date.now();
+          item.recapId = recId;
+          state.recap.push({
+            id: recId,
+            order: `Scan #${nextOrder}`,
+            note: fileName.replace(/\.[^.]+$/, ""),
+            benar: item.grade.benar,
+            salah: item.grade.salah,
+            nilai: item.grade.nilai,
+            warn: item.grade.warn,
+            answers: [...item.answers]
+          });
+          saveConfig();
+          renderRecapTable();
+          renderBatchList();
+
+          liveState.cooldownUntil = Date.now() + 1800;
+          liveState.stableStreak = 0;
+          liveState.prevAnswers = null;
+          showToast(`Scan #${nextOrder} otomatis tersimpan! Silakan ganti lembar berikutnya.`);
+        } else {
+          stopLiveCamera();
+          openModalForCurrent();
+          showToast(`Berhasil ditangkap! Benar ${item.grade.benar}/50 (Nilai ${item.grade.nilai}).`);
+        }
+      } finally {
+        liveState.capturing = false;
+      }
+    }
+
+    /* =========================================================================
+       5. MULTI-FILE UPLOAD, CAMERA & SIMULATION SHEET
+       ========================================================================= */
+    async function handleFilesUpload(evt) {
+      const files = Array.from(evt.target.files || []);
+      evt.target.value = "";
+      if (!files.length) return;
+
+      if (liveState.active) stopLiveCamera();
+      const statusEl = document.getElementById("batchStatus");
+      const startBatchLen = state.batch.length;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        statusEl.textContent = `Mendeteksi Double-Line & E-Anchor lembar ${i + 1} dari ${files.length}: ${file.name}...`;
+        await new Promise(r => setTimeout(r, 15));
+        try {
+          const imgData = await loadAndDownscaleImage(file, 1500);
+          const item = processSheetImage(imgData, file.name, true);
+          state.batch.push(item);
+
+          if (files.length > 1) {
+            const nextOrder = state.recap.length + 1;
+            const recId = "rec_" + Date.now() + "_" + i;
+            item.recapId = recId;
+            state.recap.push({
+              id: recId,
+              order: `Scan #${nextOrder}`,
+              note: file.name.replace(/\.[^.]+$/, ""),
+              benar: item.grade.benar,
+              salah: item.grade.salah,
+              nilai: item.grade.nilai,
+              warn: item.grade.warn,
+              answers: [...item.answers]
+            });
+          }
+        } catch (err) {
+          console.error("Gagal memproses:", file.name, err);
+          showToast(`Gagal membaca ${file.name}`);
+        }
+      }
+
+      state.cornersLocked = true;
+      updateCornerLockUI();
+
+      saveConfig();
+      renderRecapTable();
+      document.getElementById("batchSection").style.display = "block";
+      document.getElementById("workspace").style.display = "grid";
+
+      const targetIdx = state.batch.length - 1;
+      if (targetIdx >= startBatchLen) {
+        selectBatchItem(files.length > 1 ? startBatchLen : targetIdx);
+        renderBatchList();
+        if (files.length === 1) {
+          openModalForCurrent();
+          statusEl.textContent = `Selesai deteksi E-Anchor 3 kolom (${files[0].name}). Garis bantu 3 kolom selalu tampil.`;
+        } else {
+          statusEl.textContent = `Selesai! ${files.length} lembar diproses per kolom & tersimpan ke Rekap Nilai.`;
+          showToast(`${files.length} lembar diproses & melatih model.`);
+        }
+      }
+    }
+
+    function loadAndDownscaleImage(file, maxDim) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (Math.max(w, h) > maxDim) {
+            const s = maxDim / Math.max(w, h);
+            w = Math.round(w * s);
+            h = Math.round(h * s);
+          }
+          const off = document.createElement("canvas");
+          off.width = w;
+          off.height = h;
+          off.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, w, h);
+          resolve({ canvas: off, w, h });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img2 = new Image();
+            img2.onload = () => {
+              let w = img2.width;
+              let h = img2.height;
+              if (Math.max(w, h) > maxDim) {
+                const s = maxDim / Math.max(w, h);
+                w = Math.round(w * s);
+                h = Math.round(h * s);
+              }
+              const off = document.createElement("canvas");
+              off.width = w;
+              off.height = h;
+              off.getContext("2d").drawImage(img2, 0, 0, w, h);
+              resolve({ canvas: off, w, h });
+            };
+            img2.onerror = reject;
+            img2.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        };
+        img.src = url;
+      });
+    }
+
+    function runDemoSheet() {
+      if (liveState.active) stopLiveCamera();
+      const w = 900;
+      const h = 1200;
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText("YAYASAN PENDIDIKAN EKONOMI", w / 2, 42);
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("SMK KARYA BHAKTI BREBES", w / 2, 66);
+      ctx.font = "11px sans-serif";
+      ctx.fillText("Jl. Taman Siswa No. 1 Telp. (0283) 671284 Brebes 52212 - Terakreditasi A", w / 2, 84);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(68, 102, 340, 88);
+      ctx.strokeRect(430, 102, 405, 88);
+
+      ctx.textAlign = "left";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("SUMATIF AKHIR SEMESTER GANJIL 2026/2027", 82, 125);
+      ctx.font = "11px sans-serif";
+      ctx.fillText("GURU MAPEL : Pak Dwi Aji", 82, 148);
+      ctx.fillText("PENGAWAS   : Pak Alvin", 82, 170);
+
+      ctx.fillText("Nama Peserta : Afgan Maulidi Wijaya", 444, 125);
+      ctx.fillText("No Peserta     : 0388 / XI DKV 1", 444, 148);
+      ctx.fillText("Ruang            : 25", 444, 170);
+
+      // Full-width Double Header Line (~0.215 of height) & Double Footer Line (~0.915 of height)
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(45, h * 0.214); ctx.lineTo(w - 45, h * 0.214);
+      ctx.moveTo(45, h * 0.219); ctx.lineTo(w - 45, h * 0.219);
+      ctx.moveTo(45, h * 0.912); ctx.lineTo(w - 45, h * 0.912);
+      ctx.moveTo(45, h * 0.917); ctx.lineTo(w - 45, h * 0.917);
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("LEMBAR JAWABAN SUMATIF AKHIR SEMESTER GANJIL", w / 2, 236);
+      ctx.font = "12px sans-serif";
+      ctx.fillText("MATA PELAJARAN : Kreativitas, Inovasi dan Kewirausahaan (KIK)", w / 2, 254);
+
+      const sampleAns = DEFAULT_KEY_STR.split("");
+      sampleAns[6] = "A";  // No. 7 wrong -> red circle
+      sampleAns[34] = "C"; // No. 35 wrong -> red circle
+
+      ctx.font = "bold 15px monospace";
+      ctx.textBaseline = "middle";
+
+      COL_DEFS.forEach(colDef => {
+        const x1 = w * colDef.nomX1;
+        const x2 = w * colDef.nomX2;
+        const y1 = h * colDef.nomY1;
+        const y2 = h * colDef.nomY2;
+        const rowDenom = Math.max(1, colDef.maxRow - 1);
+
+        for (let r = 0; r < colDef.qCount; r++) {
+          const q = colDef.qStart + r;
+          const cy = y1 + (r / rowDenom) * (y2 - y1);
+          const numX = x1 - 38;
+
+          ctx.fillStyle = "#111827";
+          ctx.fillText(String(q + 1) + ".", numX, cy);
+
+          for (let o = 0; o < 5; o++) {
+            const cx = x1 + OPT_REL_X[o] * (x2 - x1);
+            ctx.fillStyle = "#111827";
+            ctx.fillText(OPTS[o], cx, cy);
+
+            if (sampleAns[q] === OPTS[o]) {
+              if (q === 9) {
+                ctx.strokeStyle = "rgba(30, 41, 59, 0.28)";
+                ctx.lineWidth = 1.25;
+              } else {
+                ctx.strokeStyle = "#1e293b";
+                ctx.lineWidth = 2.4;
+              }
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(cx - 10, cy - 10);
+              ctx.lineTo(cx + 10, cy + 10);
+              ctx.moveTo(cx + 10, cy - 10);
+              ctx.lineTo(cx - 10, cy + 10);
+              ctx.stroke();
+            }
+          }
+        }
+      });
+
+      const boxX = w * COL_DEFS[2].nomX1 - 24;
+      const boxY = h * 0.675;
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(boxX, boxY, 210, 74);
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "#1e293b";
+      ctx.fillText("SELAMAT MENGERJAKAN", boxX + 105, boxY + 26);
+
+      const item = processSheetImage({ canvas: off, w, h }, "Simulasi_EAnchor_DoubleLine.png", true);
+      state.batch.push(item);
+      state.cornersLocked = true;
+      updateCornerLockUI();
+
+      document.getElementById("batchSection").style.display = "block";
+      document.getElementById("workspace").style.display = "grid";
+      selectBatchItem(state.batch.length - 1);
+
+      const q10Ans = item.answers[9];
+      if (!q10Ans) {
+        document.getElementById("tapFeedbackBanner").classList.remove("active-hit");
+        document.getElementById("tapFeedbackText").textContent =
+          "Simulasi dimuat: Ketuk langsung huruf B pada No. 10 di dalam garis bantu Kolom 1 untuk memunculkan lingkaran hijau!";
+      } else {
+        document.getElementById("tapFeedbackBanner").classList.add("active-hit");
+        document.getElementById("tapFeedbackText").textContent =
+          `Double-Line & E-Anchor mengunci No. 10 -> Huruf ${q10Ans}! Seluruh 50 soal terkunci tepat tanpa bergeser ke nomor soal.`;
+      }
+      document.getElementById("batchStatus").textContent = "Lembar simulasi dimuat dengan penguncian Double-Line Header/Footer & E-Anchor.";
+    }
+
+    /* =========================================================================
+       6. DOUBLE-LINE ANCHOR + RIGHT-TO-LEFT E-ANCHORED 5-OPTION LATTICE CV ENGINE
+       ========================================================================= */
+    function getGrayscale(canvas, w, h) {
+      const data = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const gray = new Uint8Array(w * h);
+      for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+        gray[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+      }
+      return gray;
+    }
+
+    function adaptiveThresholdPooled(gray, w, h, radius = 14, t = 0.13) {
+      const integ = cvPool.integ;
+      const stride = w + 1;
+      for (let x = 0; x <= w; x++) integ[x] = 0;
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        const gOff = y * w;
+        const iCurr = (y + 1) * stride;
+        const iPrev = y * stride;
+        integ[iCurr] = 0;
+        for (let x = 0; x < w; x++) {
+          rowSum += gray[gOff + x];
+          integ[iCurr + x + 1] = integ[iPrev + x + 1] + rowSum;
+        }
+      }
+
+      const bin = cvPool.bin;
+      const factor = 1.0 - t;
+      for (let y = 0; y < h; y++) {
+        const y1 = Math.max(0, y - radius);
+        const y2 = Math.min(h - 1, y + radius);
+        const r1 = y1 * stride;
+        const r2 = (y2 + 1) * stride;
+        const gOff = y * w;
+        for (let x = 0; x < w; x++) {
+          const x1 = Math.max(0, x - radius);
+          const x2 = Math.min(w - 1, x + radius);
+          const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+          const sum = integ[r2 + x2 + 1] - integ[r2 + x1] - integ[r1 + x2 + 1] + integ[r1 + x1];
+          bin[gOff + x] = (gray[gOff + x] * count < sum * factor) ? 1 : 0;
+        }
+      }
+      return bin;
+    }
+
+    function adaptiveThresholdStatic(gray, w, h, radius = 18, t = 0.13) {
+      const integ = new Uint32Array((w + 1) * (h + 1));
+      const stride = w + 1;
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        const gOff = y * w;
+        const iCurr = (y + 1) * stride;
+        const iPrev = y * stride;
+        for (let x = 0; x < w; x++) {
+          rowSum += gray[gOff + x];
+          integ[iCurr + x + 1] = integ[iPrev + x + 1] + rowSum;
+        }
+      }
+      const bin = new Uint8Array(w * h);
+      const factor = 1.0 - t;
+      for (let y = 0; y < h; y++) {
+        const y1 = Math.max(0, y - radius);
+        const y2 = Math.min(h - 1, y + radius);
+        const r1 = y1 * stride;
+        const r2 = (y2 + 1) * stride;
+        const gOff = y * w;
+        for (let x = 0; x < w; x++) {
+          const x1 = Math.max(0, x - radius);
+          const x2 = Math.min(w - 1, x + radius);
+          const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+          const sum = integ[r2 + x2 + 1] - integ[r2 + x1] - integ[r1 + x2 + 1] + integ[r1 + x1];
+          bin[gOff + x] = (gray[gOff + x] * count < sum * factor) ? 1 : 0;
+        }
+      }
+      return bin;
+    }
+
+    // 1. DOUBLE-LINE HEADER & FOOTER ANCHOR REGISTRATION
+    function locateDoubleLineAnchors(bin, w, h) {
+      const xStart = Math.floor(w * 0.08);
+      const xEnd = Math.floor(w * 0.92);
+      const spanW = Math.max(1, xEnd - xStart);
+
+      // Search for top double separator line below kop surat (0.16..0.28 of height)
+      let topY = h * 0.216;
+      let topScore = 0;
+      const topY1 = Math.floor(h * 0.16);
+      const topY2 = Math.floor(h * 0.28);
+      for (let y = topY1; y <= topY2; y++) {
+        let dark = 0;
+        const off = y * w;
+        for (let x = xStart; x < xEnd; x += 2) {
+          if (bin[off + x]) dark++;
+        }
+        const ratio = dark / (spanW * 0.5);
+        if (ratio > topScore) {
+          topScore = ratio;
+          topY = y;
+        }
+      }
+
+      // Search for bottom double separator line above footer (0.86..0.96 of height)
+      let botY = h * 0.914;
+      let botScore = 0;
+      const botY1 = Math.floor(h * 0.86);
+      const botY2 = Math.floor(h * 0.96);
+      for (let y = botY1; y <= botY2; y++) {
+        let dark = 0;
+        const off = y * w;
+        for (let x = xStart; x < xEnd; x += 2) {
+          if (bin[off + x]) dark++;
+        }
+        const ratio = dark / (spanW * 0.5);
+        if (ratio > botScore) {
+          botScore = ratio;
+          botY = y;
+        }
+      }
+
+      const foundHeader = topScore >= 0.42;
+      const foundFooter = botScore >= 0.42 && (botY - topY) > h * 0.52;
+
+      // Measure left-to-right tilt slope along the detected header line
+      let bestTilt = 0;
+      if (foundHeader) {
+        let bestTiltHits = -1;
+        const midX = Math.floor(w * 0.5);
+        for (let tilt = -18; tilt <= 18; tilt += 2) {
+          let hits = 0;
+          for (let x = xStart; x < xEnd; x += 4) {
+            const frac = (x - midX) / spanW;
+            const yy = Math.round(topY + frac * tilt);
+            if (yy >= 1 && yy < h - 1) {
+              if (bin[yy * w + x] || bin[(yy - 1) * w + x] || bin[(yy + 1) * w + x]) hits++;
+            }
+          }
+          if (hits > bestTiltHits) {
+            bestTiltHits = hits;
+            bestTilt = tilt;
+          }
+        }
+      }
+
+      // Derive mathematical Row 0 and Row 19 bounds from header & footer double lines
+      const anchorTop = foundHeader ? topY : h * 0.216;
+      const anchorBot = foundFooter ? botY : (foundHeader ? topY + h * 0.698 : h * 0.914);
+      const blockSpan = anchorBot - anchorTop;
+
+      const derivedY1 = anchorTop + blockSpan * 0.121;
+      const derivedY220 = anchorTop + blockSpan * 0.951;
+
+      return {
+        foundHeader,
+        foundFooter,
+        derivedY1,
+        derivedY220,
+        tiltDy: bestTilt
+      };
+    }
+
+    // 2. RIGHT-TO-LEFT E-ANCHORED RIGID 5-OPTION LATTICE (E -> D -> C -> B -> A)
+    function locateDoubleLineAndEAnchoredColumns(bin, w, h) {
+      let pL = Math.floor(w * 0.025);
+      let pR = Math.floor(w * 0.975);
+      const midY1 = Math.floor(h * 0.25);
+      const midY2 = Math.floor(h * 0.75);
+
+      for (let x = pL; x < w * 0.22; x++) {
+        let dark = 0;
+        for (let y = midY1; y < midY2; y += 3) if (bin[y * w + x]) dark++;
+        if (dark / ((midY2 - midY1) / 3) < 0.32) {
+          pL = x;
+          break;
+        }
+      }
+      for (let x = pR; x > w * 0.78; x--) {
+        let dark = 0;
+        for (let y = midY1; y < midY2; y += 3) if (bin[y * w + x]) dark++;
+        if (dark / ((midY2 - midY1) / 3) < 0.32) {
+          pR = x;
+          break;
+        }
+      }
+
+      const pw = Math.max(100, pR - pL);
+      const anchors = locateDoubleLineAnchors(bin, w, h);
+
+      // Build vertical projection profile across answer rows 1..10 (clean across all 3 columns)
+      const colProf = cvPool.colProf;
+      for (let x = 0; x < w; x++) colProf[x] = 0;
+      const yProf1 = Math.max(0, Math.floor(anchors.derivedY1 - 6));
+      const yProf2 = Math.min(h - 1, Math.floor(anchors.derivedY1 + (anchors.derivedY220 - anchors.derivedY1) * 0.50));
+      for (let x = pL; x <= pR; x++) {
+        let s = 0;
+        for (let y = yProf1; y <= yProf2; y++) s += bin[y * w + x];
+        colProf[x] = s;
+      }
+
+      const rowProf = cvPool.rowProf;
+
+      return COL_DEFS.map(colDef => {
+        const maxRow = colDef.maxRow;
+        const rowDenom = Math.max(1, maxRow - 1);
+
+        const nomX1Px = pL + pw * ((colDef.nomX1 - 0.025) / 0.95);
+        const nomX2Px = pL + pw * ((colDef.nomX2 - 0.025) / 0.95);
+        const nomSpanX = nomX2Px - nomX1Px;
+        const nomDx = nomSpanX * 0.25;
+
+        // RIGHT-TO-LEFT E-ANCHORED SEARCH:
+        // Lock rightmost option E first, enforce clean whitespace guard zone (+0.60*dx) to the right of E,
+        // and enforce a clean gap (-0.42*dx) to the left of A so option A NEVER jumps onto question numbers (1..50).
+        let bestX2 = nomX2Px;
+        let bestX1 = nomX1Px;
+        let bestEScore = -1e9;
+
+        const x2Min = Math.max(pL + 50, Math.floor(nomX2Px - pw * 0.042));
+        const x2Max = Math.min(pR - 8, Math.floor(nomX2Px + pw * 0.042));
+        const dxMin = Math.max(12, Math.floor(nomDx * 0.88));
+        const dxMax = Math.ceil(nomDx * 1.12);
+
+        for (let xE = x2Min; xE <= x2Max; xE += 2) {
+          for (let dx = dxMin; dx <= dxMax; dx += 1) {
+            const xA = xE - 4 * dx;
+            if (xA <= pL + 10) continue;
+
+            let sc = 0;
+            // Reward ink at rigid 5-letter peaks E, D, C, B, A
+            for (let o = 0; o < 5; o++) {
+              const xc = Math.round(xE - o * dx);
+              sc += (colProf[xc - 1] || 0) + (colProf[xc] || 0) * 1.45 + (colProf[xc + 1] || 0);
+              // Penalize ink in inter-letter valleys
+              if (o < 4) {
+                const xm = Math.round(xE - (o + 0.5) * dx);
+                sc -= (colProf[xm] || 0) * 0.95;
+              }
+            }
+
+            // Right whitespace guard zone (+0.58 * dx right of E must be blank paper)
+            const xRightGuard = Math.round(xE + 0.58 * dx);
+            if (xRightGuard < pR) {
+              sc -= ((colProf[xRightGuard - 1] || 0) + (colProf[xRightGuard] || 0) * 1.6 + (colProf[xRightGuard + 1] || 0)) * 1.45;
+            }
+
+            // Left question-number separation gap (-0.44 * dx left of A must be blank gap before numbers)
+            const xLeftGap = Math.round(xA - 0.44 * dx);
+            if (xLeftGap > pL) {
+              sc -= ((colProf[xLeftGap] || 0) * 1.25);
+            }
+
+            if (sc > bestEScore) {
+              bestEScore = sc;
+              bestX2 = xE;
+              bestX1 = xA;
+            }
+          }
+        }
+
+        // Refine Y rows using 20-tooth (or 10-tooth for Col 3) vertical comb seeded from Double-Line Anchors
+        for (let y = 0; y < h; y++) rowProf[y] = 0;
+        const xBand1 = Math.max(0, Math.floor(bestX1 - 6));
+        const xBand2 = Math.min(w - 1, Math.floor(bestX2 + 6));
+
+        const colCenterFrac = ((bestX1 + bestX2) * 0.5 - w * 0.5) / (w * 0.84);
+        const colTiltOffset = anchors.tiltDy * colCenterFrac;
+
+        const seedY1 = anchors.derivedY1 + colTiltOffset;
+        const seedY20 = anchors.derivedY220 + colTiltOffset;
+        const seedY2 = colDef.id === 2
+          ? seedY1 + (9 / 19) * (seedY20 - seedY1)
+          : seedY20;
+
+        const yScanMin = Math.max(0, Math.floor(seedY1 - h * 0.035));
+        const yScanMax = Math.min(h - 1, Math.floor(seedY2 + h * 0.035));
+
+        for (let y = yScanMin; y <= yScanMax; y++) {
+          let s = 0;
+          const off = y * w;
+          for (let x = xBand1; x <= xBand2; x++) s += bin[off + x];
+          rowProf[y] = s;
+        }
+
+        const nomSpanY = seedY2 - seedY1;
+        let bestY1 = seedY1;
+        let bestY2 = seedY2;
+        let bestYScore = -1e9;
+
+        const y1Min = Math.max(yScanMin + 2, Math.floor(seedY1 - h * 0.028));
+        const y1Max = Math.min(yScanMax - 20, Math.floor(seedY1 + h * 0.028));
+        const ySpanMin = Math.floor(nomSpanY * 0.92);
+        const ySpanMax = Math.ceil(nomSpanY * 1.08);
+
+        for (let y1 = y1Min; y1 <= y1Max; y1 += 1) {
+          for (let spanY = ySpanMin; spanY <= ySpanMax; spanY += 2) {
+            const y2 = y1 + spanY;
+            if (y2 >= yScanMax - 2) continue;
+            let sc = 0;
+            for (let r = 0; r < maxRow; r++) {
+              const yc = Math.round(y1 + (r / rowDenom) * spanY);
+              sc += (rowProf[yc - 1] || 0) + (rowProf[yc] || 0) * 1.45 + (rowProf[yc + 1] || 0);
+              if (r < maxRow - 1) {
+                const ym = Math.round(y1 + ((r + 0.5) / rowDenom) * spanY);
+                sc -= (rowProf[ym] || 0) * 0.95;
+              }
+            }
+            if (sc > bestYScore) {
+              bestYScore = sc;
+              bestY1 = y1;
+              bestY2 = y2;
+            }
+          }
+        }
+
+        const colWidthTilt = anchors.tiltDy * ((bestX2 - bestX1) / (w * 0.84));
+        return [
+          { x: bestX1 / w, y: (bestY1 - colWidthTilt * 0.5) / h },
+          { x: bestX2 / w, y: (bestY1 + colWidthTilt * 0.5) / h },
+          { x: bestX2 / w, y: (bestY2 + colWidthTilt * 0.5) / h },
+          { x: bestX1 / w, y: (bestY2 - colWidthTilt * 0.5) / h }
+        ];
+      });
+    }
+
+    function warpColumnPatch(bin, w, h, colCorners, patchW, patchH) {
+      const padX = 28;
+      const padY = 28;
+      const out = new Uint8Array(patchW * patchH);
+      const [tl, tr, br, bl] = colCorners.map(c => ({ x: c.x * w, y: c.y * h }));
+
+      for (let py = 0; py < patchH; py++) {
+        const v = (py - padY) / (patchH - 2 * padY);
+        const lx = tl.x + (bl.x - tl.x) * v;
+        const ly = tl.y + (bl.y - tl.y) * v;
+        const rx = tr.x + (br.x - tr.x) * v;
+        const ry = tr.y + (br.y - tr.y) * v;
+        const rowOff = py * patchW;
+
+        for (let px = 0; px < patchW; px++) {
+          const u = (px - padX) / (patchW - 2 * padX);
+          const sx = Math.round(lx + (rx - lx) * u);
+          const sy = Math.round(ly + (ry - ly) * u);
+          if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
+            out[rowOff + px] = bin[sy * w + sx];
+          }
+        }
+      }
+      return out;
+    }
+
+    // 3. BLANK TEMPLATE SUBTRACTION (ELIMINATES PRINTED A B C D E INK)
+    function subtractBlankTemplatePatch(studentPatch, colId, patchW, patchH) {
+      if (!blankTemplate.active || !blankTemplate.enabled || !blankTemplate.colMasks || !blankTemplate.colMasks[colId]) {
+        return studentPatch;
+      }
+      const tplMask = blankTemplate.colMasks[colId];
+      if (tplMask.length !== studentPatch.length) return studentPatch;
+
+      // Find small local alignment offset (-3..+3 px) that maximizes overlap with printed letter ink
+      let bestDx = 0;
+      let bestDy = 0;
+      let bestHits = -1;
+      for (let dy = -3; dy <= 3; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          let hits = 0;
+          for (let y = 28; y < patchH - 28; y += 3) {
+            const sy = y + dy;
+            const rT = y * patchW;
+            const rS = sy * patchW;
+            for (let x = 28; x < patchW - 28; x += 3) {
+              if (tplMask[rT + x] && studentPatch[rS + x + dx]) hits++;
+            }
+          }
+          if (hits > bestHits) {
+            bestHits = hits;
+            bestDx = dx;
+            bestDy = dy;
+          }
+        }
+      }
+
+      const residual = new Uint8Array(studentPatch.length);
+      for (let y = 0; y < patchH; y++) {
+        const ty = y - bestDy;
+        const rS = y * patchW;
+        const rT = ty * patchW;
+        for (let x = 0; x < patchW; x++) {
+          if (!studentPatch[rS + x]) continue;
+          const tx = x - bestDx;
+          if (ty >= 0 && ty < patchH && tx >= 0 && tx < patchW && tplMask[rT + tx]) {
+            residual[rS + x] = 0; // Subtract printed letter pixel
+          } else {
+            residual[rS + x] = 1; // Keep pure student stroke pixel
+          }
+        }
+      }
+      return residual;
+    }
+
+    function measureCellMorphology(pBin, patchW, patchH, cx, cy, optChar, hasTemplateSub) {
+      let innerInk = 0;
+      let outerDiagInk = 0;
+      let cardinalInk = 0;
+      let fullBox = 0;
+      let armNW = 0;
+      let armNE = 0;
+      let armSW = 0;
+      let armSE = 0;
+
+      for (let dy = -20; dy <= 20; dy++) {
+        const yy = cy + dy;
+        if (yy < 0 || yy >= patchH) continue;
+        const rOff = yy * patchW;
+        const ady = Math.abs(dy);
+        for (let dx = -21; dx <= 21; dx++) {
+          const xx = cx + dx;
+          if (xx < 0 || xx >= patchW) continue;
+          if (!pBin[rOff + xx]) continue;
+          const adx = Math.abs(dx);
+
+          if (adx <= 15 && ady <= 16) fullBox++;
+          if (adx <= 11 && ady <= 13) innerInk++;
+
+          if (adx >= 5 && ady >= 5 && Math.abs(adx - ady) <= 8) {
+            outerDiagInk++;
+            if (dx < 0 && dy < 0) armNW++;
+            else if (dx > 0 && dy < 0) armNE++;
+            else if (dx < 0 && dy > 0) armSW++;
+            else if (dx > 0 && dy > 0) armSE++;
+          } else if ((adx <= 4 && ady >= 12) || (ady <= 4 && adx >= 12)) {
+            cardinalInk++;
+          }
+        }
+      }
+
+      const diagMain = Math.min(armNW, armSE) + 0.45 * Math.max(armNW, armSE);
+      const diagAnti = Math.min(armNE, armSW) + 0.45 * Math.max(armNE, armSW);
+      const bestDiag = Math.max(diagMain, diagAnti);
+      let markType = "M";
+      if (diagMain >= 2.6 && diagAnti >= 2.6) markType = "X";
+      else if (diagMain >= 2.8 && diagMain > diagAnti) markType = "\\";
+      else if (diagAnti >= 2.8 && diagAnti > diagMain) markType = "/";
+
+      const fwFactor = hasTemplateSub ? 1.0 : (FONT_WEIGHT_FACTOR[optChar] || 1.0);
+
+      return {
+        opt: optChar,
+        cx,
+        cy,
+        innerInk,
+        outerDiagInk,
+        cardinalInk,
+        fullBox,
+        fwFactor,
+        diagMain,
+        diagAnti,
+        bestDiag,
+        markType
+      };
+    }
+
+    function detectThreeColumnsIndependently(bin, w, h, colCornersList, sensitivity) {
+      const answers = Array(50).fill("");
+      const details = Array(50).fill(null);
+      const colPatches = [];
+      const colTelemetry = [];
+      const hasTemplateSub = Boolean(blankTemplate.active && blankTemplate.enabled && blankTemplate.colMasks);
+
+      COL_DEFS.forEach(colDef => {
+        const colCorners = colCornersList[colDef.id];
+        const patchW = colDef.patchW;
+        const patchH = colDef.patchH;
+        const padX = 28;
+        const padY = 28;
+        const innerW = patchW - 2 * padX;
+        const innerH = patchH - 2 * padY;
+
+        const rawPatch = warpColumnPatch(bin, w, h, colCorners, patchW, patchH);
+        const evalPatch = subtractBlankTemplatePatch(rawPatch, colDef.id, patchW, patchH);
+        colPatches.push(rawPatch);
+
+        const prior = model.colPriors[colDef.id];
+        const boost = (model.colSensBoost && model.colSensBoost[colDef.id]) ? model.colSensBoost[colDef.id] : 1.0;
+        const baseThresh = hasTemplateSub ? (model.adaptiveThresh * 0.62) : model.adaptiveThresh;
+        const effectiveThresh = baseThresh / (sensitivity * boost);
+        const maxRow = colDef.maxRow;
+        const rowDenom = Math.max(1, maxRow - 1);
+
+        // Snap X & Y using rawPatch (which always contains the printed letter centers)
+        const seedX = OPT_REL_X.map(u => padX + u * innerW + prior.dx);
+        const seedY = Array.from({ length: maxRow }, (_, r) => {
+          const rPrior = (prior.rowDy && prior.rowDy[r]) ? prior.rowDy[r] : 0;
+          return padY + (r / rowDenom) * innerH + prior.dy + rPrior;
+        });
+
+        const snapX = seedX.map(sx => {
+          let bx = sx;
+          let bs = -1;
+          for (let dx = -10; dx <= 10; dx++) {
+            const x = Math.round(sx + dx);
+            if (x < 8 || x >= patchW - 8) continue;
+            let s = 0;
+            for (let r = 0; r < maxRow; r++) {
+              const y0 = Math.round(seedY[r]);
+              for (let dy = -8; dy <= 8; dy++) {
+                const yy = y0 + dy;
+                if (yy >= 0 && yy < patchH) {
+                  s += rawPatch[yy * patchW + x - 1] + rawPatch[yy * patchW + x] * 1.5 + rawPatch[yy * patchW + x + 1];
+                }
+              }
+            }
+            if (s > bs) {
+              bs = s;
+              bx = sx + dx;
+            }
+          }
+          return bx;
+        });
+
+        const snapY = seedY.map(sy => {
+          let by = sy;
+          let bs = -1;
+          for (let dy = -9; dy <= 9; dy++) {
+            const y = Math.round(sy + dy);
+            if (y < 8 || y >= patchH - 8) continue;
+            let s = 0;
+            for (let o = 0; o < 5; o++) {
+              const x0 = Math.round(snapX[o]);
+              for (let dx = -8; dx <= 8; dx++) {
+                const xx = x0 + dx;
+                if (xx >= 0 && xx < patchW) {
+                  s += rawPatch[(y - 1) * patchW + xx] + rawPatch[y * patchW + xx] * 1.5 + rawPatch[(y + 1) * patchW + xx];
+                }
+              }
+            }
+            if (s > bs) {
+              bs = s;
+              by = sy + dy;
+            }
+          }
+          return by;
+        });
+
+        const colBlankSamples = [];
+        const colMarkedSamples = [];
+        let colValidCount = 0;
+
+        for (let r = 0; r < maxRow; r++) {
+          const q = colDef.qStart + r;
+          const cy = Math.round(snapY[r]);
+          const optMetrics = [];
+
+          for (let o = 0; o < 5; o++) {
+            const cx0 = Math.round(snapX[o]);
+            let cx = cx0;
+            let bestLocal = -1;
+            for (let mx = -4; mx <= 4; mx++) {
+              let s = 0;
+              for (let dy = -8; dy <= 8; dy++) {
+                const yy = cy + dy;
+                if (yy >= 0 && yy < patchH) s += rawPatch[yy * patchW + cx0 + mx];
+              }
+              if (s > bestLocal) {
+                bestLocal = s;
+                cx = cx0 + mx;
+              }
+            }
+            // Measure stroke morphology on evalPatch (template-subtracted if active)
+            optMetrics.push(measureCellMorphology(evalPatch, patchW, patchH, cx, cy, OPTS[o], hasTemplateSub));
+          }
+
+          // Font-weight normalized inner ink baseline
+          const normInners = optMetrics.map(m => m.innerInk * m.fwFactor).sort((a, b) => a - b);
+          const sortedOuter = optMetrics.map(m => m.outerDiagInk).sort((a, b) => a - b);
+          const baseInner = hasTemplateSub ? normInners[0] : normInners[1];
+          const baseOuter = hasTemplateSub ? sortedOuter[0] : sortedOuter[1];
+          if (!hasTemplateSub && baseInner >= 14) colBlankSamples.push(baseInner);
+
+          const candidates = [];
+          const ralatOpts = [];
+
+          optMetrics.forEach(m => {
+            if (!hasTemplateSub && m.innerInk < 15) return; // Tipe-X whiteout ignored
+
+            const normInner = m.innerInk * m.fwFactor;
+            const exInner = Math.max(0, normInner - baseInner);
+            const exOuter = Math.max(0, m.outerDiagInk - baseOuter);
+
+            // Reject full block / scribble cancellation as RALAT
+            if (m.fullBox > 435 || (m.cardinalInk > 34 && exInner > 115)) {
+              ralatOpts.push(m.opt);
+              return;
+            }
+
+            const markScore = exInner * 1.0 + exOuter * 1.50;
+            const diagPass = hasTemplateSub ? (m.bestDiag >= 2.2 || exInner >= 18) : (m.bestDiag >= 3.5 || exOuter >= 14);
+
+            if (markScore >= effectiveThresh && diagPass) {
+              const type = (m.diagMain >= 3.2 && m.diagAnti >= 3.2) ? "X" : (m.diagMain >= m.diagAnti ? "\\" : "/");
+              candidates.push({ opt: m.opt, score: markScore, type, totalInk: normInner + m.outerDiagInk });
+            }
+          });
+
+          candidates.sort((a, b) => b.score - a.score);
+          let chosen = "";
+          let status = "KOSONG";
+          let markType = "";
+
+          if (candidates.length === 1) {
+            chosen = candidates[0].opt;
+            status = "VALID";
+            markType = candidates[0].type;
+            colValidCount++;
+            colMarkedSamples.push(candidates[0].totalInk);
+          } else if (candidates.length >= 2) {
+            if (candidates[0].score > candidates[1].score * 1.70 && candidates[1].score < effectiveThresh * 1.3) {
+              chosen = candidates[0].opt;
+              status = "VALID";
+              markType = candidates[0].type;
+              colValidCount++;
+              colMarkedSamples.push(candidates[0].totalInk);
+            } else {
+              status = "GANDA";
+            }
+          }
+
+          answers[q] = chosen;
+          details[q] = {
+            q: q + 1,
+            colId: colDef.id,
+            chosen,
+            status,
+            markType,
+            ralatOpts,
+            optMetrics,
+            points: optMetrics.map(m => ({ opt: m.opt, cx: m.cx, cy: m.cy }))
+          };
+        }
+
+        const avgObsDx = snapX.reduce((s, x, i) => s + (x - (padX + OPT_REL_X[i] * innerW)), 0) / 5;
+        const avgObsDy = snapY.reduce((s, y, r) => s + (y - (padY + (r / rowDenom) * innerH)), 0) / maxRow;
+        const obsRowDy = snapY.map((y, r) => y - (padY + (r / rowDenom) * innerH) - avgObsDy);
+
+        colTelemetry.push({
+          colId: colDef.id,
+          validCount: colValidCount,
+          qCount: maxRow,
+          obsDx: avgObsDx,
+          obsDy: avgObsDy,
+          obsRowDy,
+          blankSamples: colBlankSamples,
+          markedSamples: colMarkedSamples
+        });
+      });
+
+      return { answers, details, colPatches, colTelemetry };
+    }
+
+    // DIRECT TAP-ON-IMAGE RECOGNITION INSIDE ANY OF THE 3 COLUMN QUADRILATERALS
+    function handleDirectTapOnImage(normPos) {
+      const item = state.batch[state.activeIdx];
+      if (!item || !item.colPatches) return;
+
+      let bestQ = -1;
+      let bestPt = null;
+      let bestColId = -1;
+      let bestDist = 48;
+      let bestTapPatchPos = null;
+
+      for (let colId = 0; colId < 3; colId++) {
+        const colDef = COL_DEFS[colId];
+        const [tl, tr, br, bl] = item.colCorners[colId];
+        const padX = 28;
+        const padY = 28;
+
+        let u = 0.5;
+        let v = 0.5;
+        for (let iter = 0; iter < 14; iter++) {
+          const lx = tl.x + (bl.x - tl.x) * v;
+          const ly = tl.y + (bl.y - tl.y) * v;
+          const rx = tr.x + (br.x - tr.x) * v;
+          const ry = tr.y + (br.y - tr.y) * v;
+          const px = lx + (rx - lx) * u;
+          const py = ly + (ry - ly) * u;
+
+          const errX = normPos.x - px;
+          const errY = normPos.y - py;
+          const dPduX = rx - lx;
+          const dPduY = ry - ly;
+          const tx = tl.x + (tr.x - tl.x) * u;
+          const ty = tl.y + (tr.y - tl.y) * u;
+          const bx = bl.x + (br.x - bl.x) * u;
+          const by = bl.y + (br.y - bl.y) * u;
+          const dPdvX = bx - tx;
+          const dPdvY = by - ty;
+
+          const det = dPduX * dPdvY - dPduY * dPdvX;
+          if (Math.abs(det) < 1e-8) break;
+          u += (errX * dPdvY - errY * dPdvX) / det;
+          v += (dPduX * errY - dPduY * errX) / det;
+        }
+
+        if (u < -0.15 || u > 1.15 || v < -0.08 || v > 1.08) continue;
+
+        const tapCx = padX + u * (colDef.patchW - 2 * padX);
+        const tapCy = padY + v * (colDef.patchH - 2 * padY);
+
+        for (let r = 0; r < colDef.qCount; r++) {
+          const q = colDef.qStart + r;
+          const det = item.details[q];
+          if (!det) continue;
+          for (let o = 0; o < det.points.length; o++) {
+            const pt = det.points[o];
+            const d = Math.hypot(pt.cx - tapCx, pt.cy - tapCy);
+            if (d < bestDist) {
+              bestDist = d;
+              bestQ = q;
+              bestPt = pt;
+              bestColId = colId;
+              bestTapPatchPos = { x: tapCx, y: tapCy };
+            }
+          }
+        }
+      }
+
+      if (bestQ < 0 || !bestPt || bestColId < 0) {
+        showToast("Ketuk tepat di atas huruf opsi (A–E) di dalam garis bantu kolom.");
+        return;
+      }
+
+      const colDef = COL_DEFS[bestColId];
+      const pBin = item.colPatches[bestColId];
+      const patchW = colDef.patchW;
+      const patchH = colDef.patchH;
+
+      let sumX = 0;
+      let sumY = 0;
+      let countInk = 0;
+      const origCx = bestPt.cx;
+      const origCy = bestPt.cy;
+      const searchCx = Math.round((origCx + bestTapPatchPos.x) * 0.5);
+      const searchCy = Math.round((origCy + bestTapPatchPos.y) * 0.5);
+
+      for (let dy = -12; dy <= 12; dy++) {
+        const yy = searchCy + dy;
+        if (yy < 0 || yy >= patchH) continue;
+        for (let dx = -12; dx <= 12; dx++) {
+          const xx = searchCx + dx;
+          if (xx < 0 || xx >= patchW) continue;
+          if (pBin[yy * patchW + xx]) {
+            sumX += xx;
+            sumY += yy;
+            countInk++;
+          }
+        }
+      }
+
+      const snappedCx = countInk >= 8 ? Math.round(sumX / countInk) : origCx;
+      const snappedCy = countInk >= 8 ? Math.round(sumY / countInk) : origCy;
+
+      const morph = measureCellMorphology(pBin, patchW, patchH, snappedCx, snappedCy, bestPt.opt, false);
+      const det = item.details[bestQ];
+      const sortedInner = [...det.optMetrics].map(m => m.innerInk * m.fwFactor).sort((a, b) => a - b);
+      const sortedOuter = [...det.optMetrics].map(m => m.outerDiagInk).sort((a, b) => a - b);
+      const baseInner = sortedInner[1];
+      const baseOuter = sortedOuter[1];
+      const exInner = Math.max(0, morph.innerInk * morph.fwFactor - baseInner);
+      const exOuter = Math.max(0, morph.outerDiagInk - baseOuter);
+      const tappedMarkScore = exInner * 1.0 + exOuter * 1.50;
+
+      const wasSame = item.answers[bestQ] === bestPt.opt;
+      if (wasSame) {
+        item.answers[bestQ] = "";
+        item.manualFlags[bestQ] = true;
+        det.status = "KOSONG";
+        det.markType = "";
+      } else {
+        item.answers[bestQ] = bestPt.opt;
+        item.manualFlags[bestQ] = true;
+        det.status = "TAP";
+        det.markType = morph.markType;
+      }
+
+      bestPt.cx = snappedCx;
+      bestPt.cy = snappedCy;
+      det.chosen = item.answers[bestQ];
+      det.autoChosen = item.answers[bestQ];
+      det.manualChanged = false;
+
+      item.grade = gradeAnswers(item.answers);
+      syncItemToRecap(item);
+      updateManualCounterUI(item);
+
+      const offsetDx = snappedCx - origCx;
+      const offsetDy = snappedCy - origCy;
+      const prior = model.colPriors[bestColId];
+      const alpha = 0.25;
+
+      prior.dx = prior.dx * (1 - alpha) + Math.max(-24, Math.min(24, prior.dx + offsetDx)) * alpha;
+      prior.dy = prior.dy * (1 - alpha) + Math.max(-24, Math.min(24, prior.dy + offsetDy)) * alpha;
+      const rowIdx = bestQ % 20;
+      if (prior.rowDy && rowIdx < prior.rowDy.length) {
+        prior.rowDy[rowIdx] = (prior.rowDy[rowIdx] || 0) * (1 - alpha) + Math.max(-12, Math.min(12, offsetDy)) * alpha;
+      }
+
+      if (!wasSame && tappedMarkScore > 14) {
+        const currentEff = model.adaptiveThresh / (state.sensitivity * model.colSensBoost[bestColId]);
+        if (tappedMarkScore < currentEff) {
+          const neededBoost = Math.min(1.45, Math.max(1.0, (model.adaptiveThresh / (state.sensitivity * Math.max(24, tappedMarkScore * 0.92)))));
+          model.colSensBoost[bestColId] = Math.min(1.45, model.colSensBoost[bestColId] * 0.7 + neededBoost * 0.3);
+        }
+      }
+
+      model.teacherCorrections += 1;
+      model.stabilityScore = Math.min(99.8, model.stabilityScore + 0.5);
+      saveModel();
+
+      updateWorkspaceUI();
+      renderBatchList();
+
+      const key = state.keys[bestQ];
+      const isMatch = key && bestPt.opt === key;
+      const shapeName = morph.markType === "X" ? "Silang [X]"
+        : morph.markType === "\\" ? "Coret Miring [\\]"
+        : morph.markType === "/" ? "Coret Miring [/]"
+        : "Tanda Tipis [M]";
+      const banner = document.getElementById("tapFeedbackBanner");
+      const textEl = document.getElementById("tapFeedbackText");
+      banner.classList.add("active-hit");
+
+      if (wasSame) {
+        textEl.textContent = `${colDef.shortLabel} • No. ${bestQ + 1} Dikosongkan (Kunci: ${key || "-"})`;
+      } else {
+        textEl.textContent = `${colDef.shortLabel} • No. ${bestQ + 1} -> Huruf ${bestPt.opt} (${shapeName}) | ${isMatch ? "HIJAU (Benar)" : "MERAH (Salah, Kunci: " + (key || "-") + ")"}`;
+      }
+    }
+
+    function updateSelfLearningFromScan(colTelemetry) {
+      const alpha = 0.22;
+      let totalValid = 0;
+      const allBlank = [];
+      const allMarked = [];
+
+      colTelemetry.forEach(ct => {
+        totalValid += ct.validCount;
+        const prior = model.colPriors[ct.colId];
+
+        if (ct.validCount >= ct.qCount * 0.6) {
+          prior.dx = prior.dx * (1 - alpha) + Math.max(-24, Math.min(24, ct.obsDx)) * alpha;
+          prior.dy = prior.dy * (1 - alpha) + Math.max(-24, Math.min(24, ct.obsDy)) * alpha;
+          for (let r = 0; r < ct.obsRowDy.length; r++) {
+            const clampedR = Math.max(-12, Math.min(12, ct.obsRowDy[r]));
+            prior.rowDy[r] = (prior.rowDy[r] || 0) * (1 - alpha) + clampedR * alpha;
+          }
+        }
+        allBlank.push(...ct.blankSamples);
+        allMarked.push(...ct.markedSamples);
+      });
+
+      if (allBlank.length >= 10) {
+        const avgBlank = allBlank.reduce((a, b) => a + b, 0) / allBlank.length;
+        model.blankLetterInk = model.blankLetterInk * (1 - alpha) + avgBlank * alpha;
+      }
+      if (allMarked.length >= 10) {
+        const avgMarked = allMarked.reduce((a, b) => a + b, 0) / allMarked.length;
+        model.markedCrossInk = model.markedCrossInk * (1 - alpha) + avgMarked * alpha;
+      }
+
+      const contrastGap = Math.max(24, model.markedCrossInk - model.blankLetterInk);
+      const targetThresh = Math.max(36, Math.min(70, contrastGap * 0.86));
+      model.adaptiveThresh = model.adaptiveThresh * 0.8 + targetThresh * 0.2;
+
+      const sheetStability = (totalValid / 50) * 100;
+      model.stabilityScore = model.stabilityScore * 0.75 + sheetStability * 0.25;
+      model.sheetsLearned += 1;
+      saveModel();
+    }
+
+    function applyTeacherCorrectionFeedback(item) {
+      let applied = 0;
+      item.details.forEach((d, qIdx) => {
+        if (!d.manualChanged) return;
+        const teacherOpt = item.answers[qIdx];
+        const autoOpt = d.autoChosen;
+        if (teacherOpt === autoOpt) return;
+
+        const sortedInner = [...d.optMetrics].map(m => m.innerInk * m.fwFactor).sort((a, b) => a - b);
+        const sortedOuter = [...d.optMetrics].map(m => m.outerDiagInk).sort((a, b) => a - b);
+        const baseInner = sortedInner[1];
+        const baseOuter = sortedOuter[1];
+
+        if (teacherOpt) {
+          const tm = d.optMetrics.find(m => m.opt === teacherOpt);
+          if (tm && tm.innerInk >= 15) {
+            const score = Math.max(0, tm.innerInk * tm.fwFactor - baseInner) + Math.max(0, tm.outerDiagInk - baseOuter) * 1.50;
+            if (score > 18 && score < model.adaptiveThresh) {
+              model.adaptiveThresh = Math.max(34, model.adaptiveThresh * 0.85 + (score * 0.94) * 0.15);
+            }
+          }
+        }
+
+        if (autoOpt && !teacherOpt) {
+          const fm = d.optMetrics.find(m => m.opt === autoOpt);
+          if (fm) {
+            const score = Math.max(0, fm.innerInk * fm.fwFactor - baseInner) + Math.max(0, fm.outerDiagInk - baseOuter) * 1.50;
+            if (score >= model.adaptiveThresh) {
+              model.adaptiveThresh = Math.min(72, model.adaptiveThresh * 0.85 + (score * 1.06) * 0.15);
+            }
+          }
+        }
+
+        d.manualChanged = false;
+        d.autoChosen = teacherOpt;
+        applied++;
+      });
+
+      if (applied > 0) {
+        model.teacherCorrections += applied;
+        model.stabilityScore = Math.min(99.5, model.stabilityScore + applied * 0.4);
+        saveModel();
+        showToast(`Model mempelajari ${applied} koreksi guru.`);
+      }
+    }
+
+    function resetSelfLearning() {
+      model = createDefaultModel();
+      saveModel();
+      showToast("Data pembelajaran model direset ke pengaturan awal.");
+    }
+
+    function exportModelJson() {
+      const blob = new Blob([JSON.stringify(model, null, 2)], { type: "application/json" });
+      downloadBlob(blob, "Model_OMR_EAnchor_3Kolom_v4.json");
+      showToast("Model pembelajaran (.json) berhasil diekspor.");
+    }
+
+    function importModelJson(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      evt.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.colPriors) && parsed.colPriors.length === 3) {
+            model = { ...createDefaultModel(), ...parsed };
+            saveModel();
+            showToast(`Model terlatih (${model.sheetsLearned} lembar) berhasil dimuat!`);
+          } else {
+            showToast("Format file model JSON tidak valid.");
+          }
+        } catch (err) {
+          showToast("Gagal membaca file model JSON.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function gradeAnswers(answers) {
+      let benar = 0;
+      let salah = 0;
+      let warn = 0;
+      const maxKey = state.keys.filter(k => OPTS.includes(k)).length || 50;
+      for (let i = 0; i < 50; i++) {
+        const k = state.keys[i];
+        const a = answers[i];
+        if (!a) warn++;
+        if (k && a === k) benar++;
+        else salah++;
+      }
+      const nilai = Math.round((benar / maxKey) * state.scale * 10) / 10;
+      return { benar, salah, nilai, warn };
+    }
+
+    function processSheetImage(imgData, fileName, learnFromScan = false) {
+      const gray = getGrayscale(imgData.canvas, imgData.w, imgData.h);
+      const bin = adaptiveThresholdStatic(gray, imgData.w, imgData.h, 18, 0.13);
+      const colCorners = locateDoubleLineAndEAnchoredColumns(bin, imgData.w, imgData.h);
+      const det = detectThreeColumnsIndependently(bin, imgData.w, imgData.h, colCorners, state.sensitivity);
+      det.details.forEach((d, idx) => {
+        d.autoChosen = det.answers[idx];
+        d.manualChanged = false;
+      });
+      if (learnFromScan) {
+        updateSelfLearningFromScan(det.colTelemetry);
+      }
+      const grade = gradeAnswers(det.answers);
+      return {
+        id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        fileName,
+        canvas: imgData.canvas,
+        w: imgData.w,
+        h: imgData.h,
+        bin,
+        colCorners,
+        colPatches: det.colPatches,
+        answers: det.answers,
+        manualFlags: Array(50).fill(false),
+        details: det.details,
+        colTelemetry: det.colTelemetry,
+        grade,
+        recapId: null
+      };
+    }
+
+    function reDetectCurrent(reAutoCorners) {
+      const item = state.batch[state.activeIdx];
+      if (!item) return;
+      if (!Array.isArray(item.manualFlags) || item.manualFlags.length !== 50) {
+        item.manualFlags = Array(50).fill(false);
+      }
+
+      const preservedAnswers = [...item.answers];
+      const preservedDetails = item.details.map(d => ({
+        status: d.status,
+        markType: d.markType,
+        manualChanged: d.manualChanged
+      }));
+
+      if (reAutoCorners) {
+        item.colCorners = locateDoubleLineAndEAnchoredColumns(item.bin, item.w, item.h);
+      }
+
+      const det = detectThreeColumnsIndependently(item.bin, item.w, item.h, item.colCorners, state.sensitivity);
+      det.details.forEach((d, idx) => {
+        d.autoChosen = det.answers[idx];
+        if (item.manualFlags[idx]) {
+          det.answers[idx] = preservedAnswers[idx];
+          d.chosen = preservedAnswers[idx];
+          d.status = preservedDetails[idx] ? preservedDetails[idx].status : (preservedAnswers[idx] ? "MANUAL" : "KOSONG");
+          d.markType = preservedDetails[idx] ? preservedDetails[idx].markType : (preservedAnswers[idx] ? "M" : "");
+          d.manualChanged = preservedDetails[idx] ? preservedDetails[idx].manualChanged : false;
+        } else {
+          d.manualChanged = false;
+        }
+      });
+
+      item.colPatches = det.colPatches;
+      item.answers = det.answers;
+      item.details = det.details;
+      item.colTelemetry = det.colTelemetry;
+      item.grade = gradeAnswers(item.answers);
+      syncItemToRecap(item);
+      updateWorkspaceUI();
+      renderBatchList();
+    }
+
+    function resetManualOverrides() {
+      const item = state.batch[state.activeIdx];
+      if (!item) return;
+      item.manualFlags = Array(50).fill(false);
+      reDetectCurrent(false);
+      showToast("Semua koreksi manual dihapus; kembali ke deteksi otomatis.");
+    }
+
+    function updateManualCounterUI(item) {
+      const btn = document.getElementById("btnResetManual");
+      if (!btn || !item) return;
+      const count = (item.manualFlags || []).filter(Boolean).length;
+      btn.textContent = `Reset Koreksi Manual (${count})`;
+    }
+
+    function regradeAllBatch() {
+      state.batch.forEach(item => {
+        item.grade = gradeAnswers(item.answers);
+        syncItemToRecap(item);
+      });
+      updateWorkspaceUI();
+      renderBatchList();
+    }
+
+    function syncItemToRecap(item) {
+      if (!item.recapId) return;
+      const r = state.recap.find(x => x.id === item.recapId);
+      if (r) {
+        r.benar = item.grade.benar;
+        r.salah = item.grade.salah;
+        r.nilai = item.grade.nilai;
+        r.warn = item.grade.warn;
+        r.answers = [...item.answers];
+        saveConfig();
+        renderRecapTable();
+      }
+    }
+
+    /* =========================================================================
+       7. PERMANENT 3-COLUMN GUIDES, GREEN/RED-ONLY CIRCLES & 12 OUTSIDE HANDLES
+       ========================================================================= */
+    function getAll12HandlePositionsPx(item) {
+      const results = [];
+      const offsetPx = Math.max(24, Math.round(item.w * 0.028));
+      const pad = 16;
+      const labels = ["TL", "TR", "BR", "BL"];
+
+      for (let colIdx = 0; colIdx < 3; colIdx++) {
+        const colDef = COL_DEFS[colIdx];
+        const quad = item.colCorners[colIdx].map(c => ({ x: c.x * item.w, y: c.y * item.h }));
+        const cx = (quad[0].x + quad[1].x + quad[2].x + quad[3].x) * 0.25;
+        const cy = (quad[0].y + quad[1].y + quad[2].y + quad[3].y) * 0.25;
+
+        for (let cornerIdx = 0; cornerIdx < 4; cornerIdx++) {
+          const vtx = quad[cornerIdx];
+          let vx = vtx.x - cx;
+          let vy = vtx.y - cy;
+          const len = Math.hypot(vx, vy) || 1;
+          vx /= len;
+          vy /= len;
+
+          results.push({
+            colIdx,
+            cornerIdx,
+            color: colDef.color,
+            label: labels[cornerIdx],
+            vertex: vtx,
+            handle: {
+              x: Math.max(pad, Math.min(item.w - pad, vtx.x + vx * offsetPx)),
+              y: Math.max(pad, Math.min(item.h - pad, vtx.y + vy * offsetPx))
+            }
+          });
+        }
+      }
+      return results;
+    }
+
+    function toggleTapMode() {
+      state.tapMode = !state.tapMode;
+      const btn = document.getElementById("btnTapMode");
+      if (state.tapMode) {
+        btn.classList.add("btn-emerald");
+        btn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+            <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+            <path d="M6 14v1a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-3a2 2 0 0 0-4 0" />
+          </svg>
+          Ketuk Jawaban di Gambar: AKTIF`;
+      } else {
+        btn.classList.remove("btn-emerald");
+        btn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+          </svg>
+          Ketuk Jawaban di Gambar: NONAKTIF`;
+      }
+    }
+
+    function toggleCanvasZoom() {
+      state.zoomed = !state.zoomed;
+      const wrap = document.getElementById("canvasWrap");
+      const btn = document.getElementById("btnZoomToggle");
+      wrap.classList.toggle("zoomed", state.zoomed);
+      btn.textContent = state.zoomed ? "Zoom: 155% (Geser)" : "Zoom: 100%";
+    }
+
+    function renderBatchList() {
+      document.getElementById("batchCount").textContent = state.batch.length;
+      const list = document.getElementById("batchList");
+      list.innerHTML = "";
+      state.batch.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "batch-item" + (idx === state.activeIdx ? " active" : "");
+        div.onclick = () => selectBatchItem(idx);
+        div.innerHTML = `
+          <div class="batch-item-top">
+            <span>#${idx + 1}</span>
+            <span>${item.recapId ? "&#10003; Tersimpan" : "Draft"}</span>
+          </div>
+          <div class="batch-item-name">${escapeHtml(item.fileName)}</div>
+          <div class="batch-score">Benar ${item.grade.benar}/50 &bull; Nilai ${item.grade.nilai}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function selectBatchItem(idx) {
+      state.activeIdx = idx;
+      renderBatchList();
+      updateWorkspaceUI();
+    }
+
+    function updateWorkspaceUI() {
+      const item = state.batch[state.activeIdx];
+      if (!item) return;
+      document.getElementById("stBenar").textContent = item.grade.benar;
+      document.getElementById("stSalah").textContent = item.grade.salah;
+      document.getElementById("stNilai").textContent = item.grade.nilai;
+      document.getElementById("stWarn").textContent = item.grade.warn;
+      updateManualCounterUI(item);
+
+      const c1 = item.answers.slice(0, 20).filter(Boolean).length;
+      const c2 = item.answers.slice(20, 40).filter(Boolean).length;
+      const c3 = item.answers.slice(40, 50).filter(Boolean).length;
+      document.getElementById("colStat1").textContent = `Kolom 1 (1–20): ${c1}/20`;
+      document.getElementById("colStat2").textContent = `Kolom 2 (21–40): ${c2}/20`;
+      document.getElementById("colStat3").textContent = `Kolom 3 (41–50): ${c3}/10`;
+
+      drawOverlayCanvas(item);
+    }
+
+    function drawOverlayCanvas(item) {
+      const cvs = document.getElementById("scanCanvas");
+      cvs.width = item.w;
+      cvs.height = item.h;
+      const ctx = cvs.getContext("2d");
+      ctx.drawImage(item.canvas, 0, 0);
+
+      COL_DEFS.forEach(colDef => {
+        const quad = item.colCorners[colDef.id].map(c => ({ x: c.x * item.w, y: c.y * item.h }));
+        const isSelected = state.targetCol === colDef.id;
+
+        const cx = (quad[0].x + quad[1].x + quad[2].x + quad[3].x) * 0.25;
+        const cy = (quad[0].y + quad[1].y + quad[2].y + quad[3].y) * 0.25;
+        const padPx = Math.max(12, item.w * 0.015);
+        const guideQuad = quad.map(pt => ({
+          x: pt.x + (pt.x < cx ? -padPx : padPx),
+          y: pt.y + (pt.y < cy ? -padPx : padPx)
+        }));
+
+        ctx.save();
+        ctx.fillStyle = colDef.fillTint;
+        ctx.strokeStyle = colDef.color;
+        ctx.lineWidth = isSelected ? Math.max(2.6, item.w * 0.0032) : Math.max(1.8, item.w * 0.0022);
+        if (!isSelected) ctx.setLineDash([7, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(guideQuad[0].x, guideQuad[0].y);
+        ctx.lineTo(guideQuad[1].x, guideQuad[1].y);
+        ctx.lineTo(guideQuad[2].x, guideQuad[2].y);
+        ctx.lineTo(guideQuad[3].x, guideQuad[3].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        const tagW = Math.max(96, item.w * 0.125);
+        const tagH = Math.max(18, item.h * 0.018);
+        const tagX = guideQuad[0].x;
+        const tagY = Math.max(4, guideQuad[0].y - tagH - 3);
+
+        ctx.fillStyle = colDef.color;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(tagX, tagY, tagW, tagH, 5);
+        } else {
+          ctx.rect(tagX, tagY, tagW, tagH);
+        }
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${Math.max(10, Math.round(tagH * 0.65))}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(colDef.shortLabel, tagX + tagW * 0.5, tagY + tagH * 0.52);
+      });
+
+      const rad = Math.max(11, item.w * 0.0155);
+      item.details.forEach((d, idx) => {
+        const ans = item.answers[idx];
+        if (!ans) return;
+        const key = state.keys[idx];
+        const pt = d.points.find(p => p.opt === ans);
+        if (!pt) return;
+
+        const colDef = COL_DEFS[d.colId];
+        const [tl, tr, br, bl] = item.colCorners[d.colId].map(c => ({ x: c.x * item.w, y: c.y * item.h }));
+        const padX = 28;
+        const padY = 28;
+        const u = (pt.cx - padX) / (colDef.patchW - 2 * padX);
+        const v = (pt.cy - padY) / (colDef.patchH - 2 * padY);
+        const lx = tl.x + (bl.x - tl.x) * v;
+        const ly = tl.y + (bl.y - tl.y) * v;
+        const rx = tr.x + (br.x - tr.x) * v;
+        const ry = tr.y + (br.y - tr.y) * v;
+        const imgX = lx + (rx - lx) * u;
+        const imgY = ly + (ry - ly) * u;
+
+        const isCorrect = Boolean(key && ans === key);
+
+        ctx.strokeStyle = isCorrect ? "#16a34a" : "#dc2626";
+        ctx.fillStyle = isCorrect ? "rgba(22, 163, 74, 0.22)" : "rgba(220, 38, 38, 0.22)";
+        ctx.lineWidth = Math.max(2.6, item.w * 0.003);
+        ctx.beginPath();
+        ctx.arc(imgX, imgY, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      if (!state.cornersLocked || state.pick4Step >= 0) {
+        const allHandles = getAll12HandlePositionsPx(item);
+        const hRad = Math.max(11, Math.round(item.w * 0.0145));
+
+        allHandles.forEach(h => {
+          if (state.pick4Step >= 0 && h.colIdx !== state.pick4ColIdx) return;
+
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = h.color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(h.handle.x, h.handle.y);
+          ctx.lineTo(h.vertex.x, h.vertex.y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = h.color;
+          ctx.beginPath();
+          ctx.arc(h.vertex.x, h.vertex.y, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = h.color;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(h.handle.x, h.handle.y, hRad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold ${Math.max(9, Math.round(hRad * 0.78))}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(h.label, h.handle.x, h.handle.y);
+        });
+      }
+    }
+
+    function setupCanvasPointer() {
+      const cvs = document.getElementById("scanCanvas");
+      const wrap = document.getElementById("canvasWrap");
+      let downInfo = null;
+      let pendingHandle = null;
+
+      function getClientXY(e) {
+        if (e.touches && e.touches.length > 0) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+      }
+
+      function clientToNorm(clientX, clientY) {
+        const rect = cvs.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+        };
+      }
+
+      function onDown(e) {
+        const item = state.batch[state.activeIdx];
+        if (!item) return;
+        const cxy = getClientXY(e);
+        const pos = clientToNorm(cxy.x, cxy.y);
+
+        if (state.pick4Step >= 0) {
+          item.colCorners[state.pick4ColIdx][state.pick4Step] = pos;
+          state.pick4Step++;
+          if (state.pick4Step >= 4) {
+            state.pick4Step = -1;
+            state.cornersLocked = true;
+            updateCornerLockUI();
+            document.getElementById("btnPick4").textContent = "Klik 4 Sudut Kolom Terpilih";
+            wrap.style.touchAction = state.zoomed ? "pan-x pan-y" : "pan-y";
+            reDetectCurrent(false);
+            showToast(`4 sudut ${COL_DEFS[state.pick4ColIdx].shortLabel} diperbarui!`);
+          } else {
+            drawOverlayCanvas(item);
+          }
+          return;
+        }
+
+        if (!state.cornersLocked) {
+          const allHandles = getAll12HandlePositionsPx(item);
+          const clickPxX = pos.x * item.w;
+          const clickPxY = pos.y * item.h;
+          const hitRadiusPx = Math.max(22, item.w * 0.026);
+
+          let hit = null;
+          let bestDistPx = hitRadiusPx;
+          allHandles.forEach(h => {
+            const d = Math.hypot(h.handle.x - clickPxX, h.handle.y - clickPxY);
+            if (d < bestDistPx) {
+              bestDistPx = d;
+              hit = h;
+            }
+          });
+
+          if (hit) {
+            pendingHandle = {
+              colIdx: hit.colIdx,
+              cornerIdx: hit.cornerIdx,
+              startClientX: cxy.x,
+              startClientY: cxy.y,
+              offsetVecNorm: {
+                x: (hit.handle.x - hit.vertex.x) / item.w,
+                y: (hit.handle.y - hit.vertex.y) / item.h
+              }
+            };
+            wrap.style.touchAction = "none";
+            if (e.cancelable) e.preventDefault();
+            return;
+          }
+        }
+
+        downInfo = {
+          clientX: cxy.x,
+          clientY: cxy.y,
+          time: Date.now(),
+          moved: false
+        };
+      }
+
+      function onMove(e) {
+        if (pendingHandle) {
+          const item = state.batch[state.activeIdx];
+          if (!item) return;
+          const cxy = getClientXY(e);
+          const dragDistPx = Math.hypot(cxy.x - pendingHandle.startClientX, cxy.y - pendingHandle.startClientY);
+
+          if (dragDistPx > 8) {
+            state.draggingHandle = { colIdx: pendingHandle.colIdx, cornerIdx: pendingHandle.cornerIdx };
+          }
+
+          if (state.draggingHandle) {
+            if (e.cancelable) e.preventDefault();
+            const pos = clientToNorm(cxy.x, cxy.y);
+            item.colCorners[state.draggingHandle.colIdx][state.draggingHandle.cornerIdx] = {
+              x: Math.max(0.01, Math.min(0.99, pos.x - pendingHandle.offsetVecNorm.x)),
+              y: Math.max(0.01, Math.min(0.99, pos.y - pendingHandle.offsetVecNorm.y))
+            };
+            drawOverlayCanvas(item);
+          }
+          return;
+        }
+
+        if (downInfo && !downInfo.moved) {
+          const cxy = getClientXY(e);
+          if (Math.hypot(cxy.x - downInfo.clientX, cxy.y - downInfo.clientY) > 10) {
+            downInfo.moved = true;
+          }
+        }
+      }
+
+      function onUp(e) {
+        if (pendingHandle) {
+          const didDrag = Boolean(state.draggingHandle);
+          pendingHandle = null;
+          state.draggingHandle = null;
+          wrap.style.touchAction = state.zoomed ? "pan-x pan-y" : "pan-y";
+
+          if (didDrag) {
+            reDetectCurrent(false);
+          }
+          return;
+        }
+
+        if (downInfo) {
+          const cxy = getClientXY(e);
+          const dist = Math.hypot(cxy.x - downInfo.clientX, cxy.y - downInfo.clientY);
+          const elapsed = Date.now() - downInfo.time;
+          const wasQuickTap = !downInfo.moved && dist <= 10 && elapsed < 260;
+          downInfo = null;
+
+          if (wasQuickTap && state.tapMode) {
+            if (e.cancelable) e.preventDefault();
+            const normPos = clientToNorm(cxy.x, cxy.y);
+            handleDirectTapOnImage(normPos);
+          }
+        }
+      }
+
+      cvs.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      cvs.addEventListener("touchstart", onDown, { passive: false });
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("touchend", onUp, { passive: false });
+    }
+
+    function togglePick4() {
+      const wrap = document.getElementById("canvasWrap");
+      if (state.pick4Step >= 0) {
+        state.pick4Step = -1;
+        wrap.style.touchAction = state.zoomed ? "pan-x pan-y" : "pan-y";
+        document.getElementById("btnPick4").textContent = "Klik 4 Sudut Kolom Terpilih";
+      } else {
+        const colToPick = state.targetCol >= 0 ? state.targetCol : 0;
+        if (state.targetCol < 0) {
+          state.targetCol = 0;
+          document.getElementById("targetColSelect").value = "0";
+        }
+        state.pick4ColIdx = colToPick;
+        state.cornersLocked = false;
+        updateCornerLockUI();
+        state.pick4Step = 0;
+        wrap.style.touchAction = "none";
+        document.getElementById("btnPick4").textContent = `Ketuk TL->TR->BR->BL (${COL_DEFS[colToPick].shortLabel})...`;
+        showToast(`Ketuk 4 sudut (TL, TR, BR, BL) khusus untuk ${COL_DEFS[colToPick].shortLabel}.`);
+      }
+    }
+
+    function nudgeGrid(dx, dy) {
+      const item = state.batch[state.activeIdx];
+      if (!item) return;
+      const targetIds = state.targetCol >= 0 ? [state.targetCol] : [0, 1, 2];
+      targetIds.forEach(cId => {
+        item.colCorners[cId] = item.colCorners[cId].map(c => ({
+          x: Math.max(0, Math.min(1, c.x + dx)),
+          y: Math.max(0, Math.min(1, c.y + dy))
+        }));
+      });
+      reDetectCurrent(false);
+    }
+
+    function onSensChange(val) {
+      state.sensitivity = Number(val) || 1.0;
+      document.getElementById("sensVal").textContent = state.sensitivity.toFixed(2);
+      reDetectCurrent(false);
+    }
+
+    /* =========================================================================
+       8. ANSWER KEY MANAGEMENT (TAB 2)
+       ========================================================================= */
+    function updateKeyCounters() {
+      const filled = state.keys.filter(k => OPTS.includes(k)).length;
+      document.getElementById("keyBadge").textContent = `Kunci: ${filled}/50`;
+      document.getElementById("tabKeyCount").textContent = filled;
+      document.getElementById("bulkKeyInput").value = state.keys.map(k => k || "-").join("");
+    }
+
+    function renderKeyGrid() {
+      const grid = document.getElementById("keyGrid");
+      grid.innerHTML = "";
+      for (let col = 0; col < 5; col++) {
+        const colDiv = document.createElement("div");
+        colDiv.className = "key-col";
+        const startNo = col * 10 + 1;
+        const endNo = startNo + 9;
+        const head = document.createElement("div");
+        head.className = "key-col-head";
+        head.textContent = `No. ${String(startNo).padStart(2, "0")} – ${String(endNo).padStart(2, "0")}`;
+        colDiv.appendChild(head);
+
+        for (let r = 0; r < 10; r++) {
+          const idx = col * 10 + r;
+          const row = document.createElement("div");
+          row.className = "key-row";
+
+          const num = document.createElement("span");
+          num.className = "q-num";
+          num.textContent = String(idx + 1).padStart(2, "0") + ".";
+
+          const btns = document.createElement("div");
+          btns.className = "opt-btns";
+          OPTS.forEach(opt => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "opt-btn" + (state.keys[idx] === opt ? " sel" : "");
+            b.textContent = opt;
+            b.onclick = () => {
+              state.keys[idx] = state.keys[idx] === opt ? "" : opt;
+              saveConfig();
+              renderKeyGrid();
+              regradeAllBatch();
+            };
+            btns.appendChild(b);
+          });
+
+          row.appendChild(num);
+          row.appendChild(btns);
+          colDiv.appendChild(row);
+        }
+        grid.appendChild(colDiv);
+      }
+      updateKeyCounters();
+    }
+
+    function onBulkKeyInput(val) {
+      const clean = val.toUpperCase().replace(/[^A-E]/g, "").slice(0, 50);
+      for (let i = 0; i < 50; i++) state.keys[i] = clean[i] || "";
+      saveConfig();
+      renderKeyGrid();
+      regradeAllBatch();
+    }
+
+    function loadDefaultKey() {
+      state.keys = DEFAULT_KEY_STR.split("");
+      saveConfig();
+      renderKeyGrid();
+      regradeAllBatch();
+      showToast("Kunci KIK XI DKV (50 soal) dimuat.");
+    }
+
+    function clearAllKeys() {
+      state.keys = Array(50).fill("");
+      saveConfig();
+      renderKeyGrid();
+      regradeAllBatch();
+      showToast("Semua kunci jawaban dikosongkan.");
+    }
+
+    /* =========================================================================
+       9. POP-UP MODAL (STRICT GREEN/RED CARDS) & RECAP TABLE (TAB 3)
+       ========================================================================= */
+    function openModalForCurrent() {
+      const item = state.batch[state.activeIdx];
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = `Koreksi: ${item.fileName}`;
+      const existing = item.recapId ? state.recap.find(r => r.id === item.recapId) : null;
+      document.getElementById("scanOrderInput").value = existing ? existing.order : `Scan #${state.recap.length + 1}`;
+      document.getElementById("scanNoteInput").value = existing ? existing.note : item.fileName.replace(/\.[^.]+$/, "");
+      renderModalReview(item);
+      document.getElementById("resultModal").classList.add("open");
+    }
+
+    function renderModalReview(item) {
+      document.getElementById("mBenar").textContent = item.grade.benar;
+      document.getElementById("mSalah").textContent = item.grade.salah;
+      document.getElementById("mNilai").textContent = item.grade.nilai;
+      document.getElementById("mWarn").textContent = item.grade.warn;
+
+      const grid = document.getElementById("modalReviewGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 50; i++) {
+        const ans = item.answers[i];
+        const key = state.keys[i];
+        const isOk = Boolean(key && ans === key);
+
+        const div = document.createElement("div");
+        div.className = "rev-item " + (isOk ? "ok" : "bad");
+        const statusTag = isOk ? "Benar" : (ans ? "Salah" : "Kosong");
+        div.innerHTML = `<div class="rev-top"><span>${i + 1}. K:${key || "-"}</span><span>${statusTag}</span></div>`;
+
+        const row = document.createElement("div");
+        row.className = "rev-opts";
+        OPTS.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "rev-opt" + (ans === opt ? " picked" : "");
+          b.textContent = opt;
+          b.onclick = () => {
+            if (!Array.isArray(item.manualFlags) || item.manualFlags.length !== 50) {
+              item.manualFlags = Array(50).fill(false);
+            }
+            item.answers[i] = item.answers[i] === opt ? "" : opt;
+            item.manualFlags[i] = true;
+            item.details[i].status = item.answers[i] ? "MANUAL" : "KOSONG";
+            item.details[i].markType = item.answers[i] ? "M" : "";
+            item.details[i].manualChanged = true;
+            item.grade = gradeAnswers(item.answers);
+            syncItemToRecap(item);
+            updateWorkspaceUI();
+            renderBatchList();
+            renderModalReview(item);
+          };
+          row.appendChild(b);
+        });
+        div.appendChild(row);
+        grid.appendChild(div);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("resultModal").classList.remove("open");
+    }
+
+    function saveCurrentToRecap() {
+      const item = state.batch[state.activeIdx];
+      if (!item) return;
+
+      applyTeacherCorrectionFeedback(item);
+
+      const order = document.getElementById("scanOrderInput").value.trim() || `Scan #${state.recap.length + 1}`;
+      const note = document.getElementById("scanNoteInput").value.trim();
+
+      if (item.recapId) {
+        const r = state.recap.find(x => x.id === item.recapId);
+        if (r) {
+          r.order = order;
+          r.note = note;
+          r.benar = item.grade.benar;
+          r.salah = item.grade.salah;
+          r.nilai = item.grade.nilai;
+          r.warn = item.grade.warn;
+          r.answers = [...item.answers];
+        }
+      } else {
+        const id = "rec_" + Date.now();
+        item.recapId = id;
+        state.recap.push({
+          id,
+          order,
+          note,
+          benar: item.grade.benar,
+          salah: item.grade.salah,
+          nilai: item.grade.nilai,
+          warn: item.grade.warn,
+          answers: [...item.answers]
+        });
+      }
+
+      saveConfig();
+      renderRecapTable();
+      renderBatchList();
+      closeModal();
+      showToast(`Nilai ${order} tersimpan ke Rekap.`);
+    }
+
+    function renderRecapTable() {
+      document.getElementById("tabRecapCount").textContent = state.recap.length;
+      document.getElementById("recapTotal").textContent = state.recap.length;
+      const tbody = document.getElementById("recapBody");
+
+      if (!state.recap.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data scan tersimpan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      state.recap.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(r.order)}</strong></td>
+          <td>${escapeHtml(r.note || "-")}</td>
+          <td style="color:var(--emerald);font-weight:700;">${r.benar}</td>
+          <td style="color:var(--red);">${r.salah}</td>
+          <td><strong>${r.nilai}</strong></td>
+          <td>${r.warn > 0 ? `<span class="pill pill-warn">${r.warn} Kosong/Ganda</span>` : `<span class="pill pill-ok">Lengkap</span>`}</td>
+          <td><button type="button" class="btn btn-sm btn-red" onclick="deleteRecap(${idx})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function deleteRecap(idx) {
+      const removed = state.recap.splice(idx, 1)[0];
+      if (removed) {
+        state.batch.forEach(b => {
+          if (b.recapId === removed.id) b.recapId = null;
+        });
+      }
+      saveConfig();
+      renderRecapTable();
+      renderBatchList();
+      showToast("Data dihapus dari rekap.");
+    }
+
+    function clearRecap() {
+      if (!state.recap.length) return;
+      state.recap = [];
+      state.batch.forEach(b => (b.recapId = null));
+      saveConfig();
+      renderRecapTable();
+      renderBatchList();
+      showToast("Semua data rekap dikosongkan.");
+    }
+
+    /* =========================================================================
+       10. BULLETPROOF MULTI-TIER EXPORT (.XLSX, .CSV, .PNG) FOR ANDROID & DESKTOP
+       ========================================================================= */
+    let currentExportPayload = null;
+
+    function syncAllUnsavedBatchBeforeExport() {
+      let syncedCount = 0;
+      state.batch.forEach((item, idx) => {
+        if (!item.recapId) {
+          const nextOrder = state.recap.length + 1;
+          const recId = "rec_auto_" + Date.now() + "_" + idx;
+          item.recapId = recId;
+          state.recap.push({
+            id: recId,
+            order: `Scan #${nextOrder}`,
+            note: (item.fileName || `Lembar_${idx + 1}`).replace(/\.[^.]+$/, ""),
+            benar: item.grade.benar,
+            salah: item.grade.salah,
+            nilai: item.grade.nilai,
+            warn: item.grade.warn,
+            answers: [...item.answers]
+          });
+          syncedCount++;
+        } else {
+          const existing = state.recap.find(r => r.id === item.recapId);
+          if (existing) {
+            existing.benar = item.grade.benar;
+            existing.salah = item.grade.salah;
+            existing.nilai = item.grade.nilai;
+            existing.warn = item.grade.warn;
+            existing.answers = [...item.answers];
+          }
+        }
+      });
+
+      if (syncedCount > 0) {
+        saveConfig();
+        renderRecapTable();
+        renderBatchList();
+      }
+      return state.recap;
+    }
+
+    function buildExportRowsAndText() {
+      const records = syncAllUnsavedBatchBeforeExport();
+      const mapel = document.getElementById("mapelInput").value || "Mapel";
+      const headerRow = ["Urutan Scan", "Keterangan / Siswa", "Benar", "Salah", "Nilai", "Kosong/Ganda", "Detail Jawaban 1-50"];
+      const dataRows = records.map(r => [
+        r.order,
+        r.note || "-",
+        r.benar,
+        r.salah,
+        r.nilai,
+        r.warn,
+        (r.answers || []).map(a => a || "-").join("")
+      ]);
+
+      const xlsxRows = [
+        ["REKAP NILAI KOREKSI OMR 3 KOLOM - SMK KARYA BHAKTI BREBES"],
+        ["Mata Pelajaran", mapel],
+        [],
+        headerRow,
+        ...dataRows
+      ];
+
+      const csvLines = [headerRow, ...dataRows].map(r =>
+        r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")
+      );
+      const tsvLines = [headerRow, ...dataRows].map(r =>
+        r.map(v => String(v ?? "").replace(/[\t\r\n]+/g, " ")).join("\t")
+      );
+
+      return {
+        records,
+        mapel,
+        xlsxRows,
+        csvText: csvLines.join("\r\n"),
+        tsvText: tsvLines.join("\r\n")
+      };
+    }
+
+    function uint8ArrayToBase64(bytes) {
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const slice = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, slice);
+      }
+      return btoa(binary);
+    }
+
+    function triggerBase64Download(dataUrl, filename) {
+      try {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 1200);
+      } catch (e) {
+        console.warn("Auto-click download fallback:", e);
+      }
+    }
+
+    function openDownloadHelperModal(payload) {
+      currentExportPayload = payload;
+      document.getElementById("dlModalTitle").textContent = `Unduh & Simpan: ${payload.filename}`;
+      document.getElementById("dlModalDesc").textContent = payload.description;
+
+      const linkEl = document.getElementById("dlDirectLink");
+      linkEl.href = payload.dataUrl;
+      linkEl.setAttribute("download", payload.filename);
+
+      const copyBtn = document.getElementById("btnCopyTsv");
+      copyBtn.innerHTML = `
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        Salin Tabel (Paste ke Excel / Sheets)`;
+
+      document.getElementById("dlPreviewBox").value = payload.previewText;
+      document.getElementById("downloadModal").classList.add("open");
+    }
+
+    function closeDownloadModal() {
+      document.getElementById("downloadModal").classList.remove("open");
+    }
+
+    function exportCSV() {
+      const pack = buildExportRowsAndText();
+      if (!pack.records.length) {
+        return showToast("Belum ada lembar yang dipindai untuk diekspor.");
+      }
+
+      const bomBytes = new Uint8Array([0xef, 0xbb, 0xbf]);
+      const bodyBytes = new TextEncoder().encode(pack.csvText);
+      const merged = new Uint8Array(bomBytes.length + bodyBytes.length);
+      merged.set(bomBytes, 0);
+      merged.set(bodyBytes, bomBytes.length);
+
+      const mime = "text/csv;charset=utf-8";
+      const dataUrl = `data:${mime};base64,${uint8ArrayToBase64(merged)}`;
+      const filename = "Rekap_Nilai_OMR.csv";
+
+      triggerBase64Download(dataUrl, filename);
+      openDownloadHelperModal({
+        filename,
+        mime,
+        bytes: merged,
+        dataUrl,
+        tsvText: pack.tsvText,
+        previewText: pack.csvText,
+        summaryText: `Rekap Nilai OMR (${pack.mapel}) - ${pack.records.length} Lembar:\n` +
+          pack.records.map(r => `${r.order} (${r.note || "-"}): Benar ${r.benar}/50, Nilai ${r.nilai}`).join("\n"),
+        description: `File ${filename} (${pack.records.length} data siswa) siap disimpan. Gunakan tautan langsung atau Bagikan ke HP jika unduhan otomatis diblokir.`
+      });
+    }
+
+    function exportExcel() {
+      const pack = buildExportRowsAndText();
+      if (!pack.records.length) {
+        return showToast("Belum ada lembar yang dipindai untuk diekspor.");
+      }
+
+      const xlsxBytes = buildSimpleXlsxBytes(pack.xlsxRows);
+      const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      const dataUrl = `data:${mime};base64,${uint8ArrayToBase64(xlsxBytes)}`;
+      const filename = "Rekap_Nilai_OMR.xlsx";
+
+      triggerBase64Download(dataUrl, filename);
+      openDownloadHelperModal({
+        filename,
+        mime,
+        bytes: xlsxBytes,
+        dataUrl,
+        tsvText: pack.tsvText,
+        previewText: pack.csvText,
+        summaryText: `Rekap Nilai OMR (${pack.mapel}) - ${pack.records.length} Lembar:\n` +
+          pack.records.map(r => `${r.order} (${r.note || "-"}): Benar ${r.benar}/50, Nilai ${r.nilai}`).join("\n"),
+        description: `File Excel ${filename} (${pack.records.length} data siswa) siap disimpan. Jika Android WebView tidak mengunduh otomatis, ketuk tombol hijau atau Bagikan ke Drive/WA.`
+      });
+    }
+
+    function exportAnnotatedPng() {
+      const item = state.batch[state.activeIdx];
+      const cvs = document.getElementById("scanCanvas");
+      if (!item || !cvs || !cvs.width) {
+        return showToast("Belum ada gambar hasil koreksi yang ditampilkan.");
+      }
+
+      const dataUrl = cvs.toDataURL("image/png");
+      const base64Part = dataUrl.split(",")[1] || "";
+      const binStr = atob(base64Part);
+      const pngBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) pngBytes[i] = binStr.charCodeAt(i);
+
+      const cleanBase = (item.fileName || "Hasil_Koreksi").replace(/\.[^.]+$/, "");
+      const filename = `${cleanBase}_Koreksi_OMR.png`;
+      const summary = `Hasil Koreksi ${item.fileName}: Benar ${item.grade.benar}/50, Salah ${item.grade.salah}, Nilai ${item.grade.nilai}`;
+
+      triggerBase64Download(dataUrl, filename);
+      openDownloadHelperModal({
+        filename,
+        mime: "image/png",
+        bytes: pngBytes,
+        dataUrl,
+        tsvText: summary,
+        previewText: summary,
+        summaryText: summary,
+        description: `Gambar hasil koreksi (${filename}) dengan lingkaran hijau & merah siap disimpan ke galeri atau dibagikan.`
+      });
+    }
+
+    async function shareExportedPayload() {
+      if (!currentExportPayload) return;
+      const { filename, mime, bytes, summaryText } = currentExportPayload;
+
+      try {
+        if (navigator.share) {
+          const file = new File([bytes], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: filename,
+              text: summaryText,
+              files: [file]
+            });
+            showToast("Berhasil dibagikan!");
+            return;
+          }
+          await navigator.share({
+            title: filename,
+            text: summaryText
+          });
+          showToast("Ringkasan nilai dibagikan!");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      copyExportTsvToClipboard();
+      showToast("Browser tidak mendukung Share file; tabel otomatis disalin ke clipboard!");
+    }
+
+    function copyExportTsvToClipboard() {
+      if (!currentExportPayload) return;
+      const textToCopy = currentExportPayload.tsvText || currentExportPayload.previewText || "";
+      const copyBtn = document.getElementById("btnCopyTsv");
+
+      function onCopiedSuccess() {
+        copyBtn.textContent = "Tersalin! Siap Paste ke Excel / Sheets";
+        showToast("Tersalin! Buka Excel / Google Sheets lalu tekan Tempel (Paste).");
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).then(onCopiedSuccess).catch(() => {
+          fallbackExecCopy(textToCopy, onCopiedSuccess);
+        });
+      } else {
+        fallbackExecCopy(textToCopy, onCopiedSuccess);
+      }
+    }
+
+    function fallbackExecCopy(text, onSuccess) {
+      const box = document.getElementById("dlPreviewBox");
+      const prevVal = box.value;
+      box.value = text;
+      box.focus();
+      box.select();
+      box.setSelectionRange(0, text.length);
+      try {
+        document.execCommand("copy");
+        if (onSuccess) onSuccess();
+      } catch (e) {
+        showToast("Silakan tekan lama kotak teks di bawah untuk menyalin manual.");
+      }
+      box.value = prevVal;
+    }
+
+    function buildSimpleXlsxBytes(rows) {
+      const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      let sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>`;
+      rows.forEach((row, rIdx) => {
+        sheetXml += `<row r="${rIdx + 1}">`;
+        row.forEach((val, cIdx) => {
+          const ref = String.fromCharCode(65 + cIdx) + (rIdx + 1);
+          if (typeof val === "number" && !isNaN(val)) {
+            sheetXml += `<c r="${ref}"><v>${val}</v></c>`;
+          } else {
+            sheetXml += `<c r="${ref}" t="inlineStr"><is><t>${esc(val)}</t></is></c>`;
+          }
+        });
+        sheetXml += `</row>`;
+      });
+      sheetXml += `</sheetData></worksheet>`;
+
+      const files = [
+        { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
+        { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+        { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rekap Nilai" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+        { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
+        { name: "xl/worksheets/sheet1.xml", data: sheetXml }
+      ];
+
+      const enc = new TextEncoder();
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c;
+      }
+      const crc32 = buf => {
+        let crc = 0xffffffff;
+        for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      };
+
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      files.forEach(f => {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = enc.encode(f.data);
+        const crc = crc32(dataBytes);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true);
+        lh.setUint16(4, 20, true);
+        lh.setUint32(14, crc, true);
+        lh.setUint32(18, dataBytes.length, true);
+        lh.setUint32(22, dataBytes.length, true);
+        lh.setUint16(26, nameBytes.length, true);
+        parts.push(new Uint8Array(lh.buffer), nameBytes, dataBytes);
+
+        const cd = new DataView(new ArrayBuffer(46));
+        cd.setUint32(0, 0x02014b50, true);
+        cd.setUint16(4, 20, true);
+        cd.setUint16(6, 20, true);
+        cd.setUint32(16, crc, true);
+        cd.setUint32(20, dataBytes.length, true);
+        cd.setUint32(24, dataBytes.length, true);
+        cd.setUint16(28, nameBytes.length, true);
+        cd.setUint32(42, offset, true);
+        central.push(new Uint8Array(cd.buffer), nameBytes);
+        offset += 30 + nameBytes.length + dataBytes.length;
+      });
+
+      const cdSize = central.reduce((s, b) => s + b.length, 0);
+      const eocd = new DataView(new ArrayBuffer(22));
+      eocd.setUint32(0, 0x06054b50, true);
+      eocd.setUint16(8, files.length, true);
+      eocd.setUint16(10, files.length, true);
+      eocd.setUint32(12, cdSize, true);
+      eocd.setUint32(16, offset, true);
+
+      const totalLen = parts.reduce((s, b) => s + b.length, 0) + cdSize + 22;
+      const out = new Uint8Array(totalLen);
+      let ptr = 0;
+      parts.forEach(p => { out.set(p, ptr); ptr += p.length; });
+      central.forEach(c => { out.set(c, ptr); ptr += c.length; });
+      out.set(new Uint8Array(eocd.buffer), ptr);
+      return out;
+    }
+
+    function downloadBlob(blob, filename) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        triggerBase64Download(reader.result, filename);
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
