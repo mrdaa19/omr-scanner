@@ -2,2231 +2,2464 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>OMR Realtime & Batch Scanner 50 Soal - SMK Karya Bhakti Brebes</title>
-  <link rel="manifest" href="manifest.json" />
+  <title>OMR Scanner — SMK Karya Bhakti Brebes</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #f1f5f9;
       --card: #ffffff;
-      --border: #cbd5e1;
       --text: #0f172a;
-      --muted: #475569;
-      --primary: #0f172a;
-      --emerald: #059669;
-      --emerald-bg: #ecfdf5;
-      --blue: #2563eb;
-      --blue-bg: #eff6ff;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --slate: #1e293b;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
       --red: #dc2626;
-      --red-bg: #fef2f2;
+      --red-bg: #fee2e2;
       --amber: #d97706;
-      --amber-bg: #fffbeb;
+      --amber-bg: #fef3c7;
+      --blue-bg: #dbeafe;
     }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0;
-      min-height: 100dvh;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-      overflow-y: auto;
+      padding-bottom: 32px;
     }
-    .app { max-width: 1140px; margin: 0 auto; padding: 12px; }
-    .header {
-      background: var(--primary); color: #fff;
-      border-radius: 12px; padding: 14px 16px;
+
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .badge-mode {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 12px;
     }
-    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin: 0; }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .badge {
-      font-size: 11px; font-weight: 600; padding: 3px 8px;
-      border-radius: 999px; background: rgba(255,255,255,0.14); color: #e2e8f0;
-    }
-    .badge.ok { background: #065f46; color: #a7f3d0; }
-    .badge.warn { background: #92400e; color: #fde68a; }
-    .mapel-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .mapel-row label { font-size: 12px; color: #cbd5e1; white-space: nowrap; }
-    .mapel-row input {
-      flex: 1; min-width: 180px; padding: 6px 10px; border-radius: 8px;
-      border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 13px;
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    /* Tabs */
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: var(--card); padding: 6px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 12px;
-    }
-    .tab-btn {
-      border: none; background: transparent; color: var(--muted);
-      font-weight: 700; font-size: 12px; padding: 10px 6px;
-      border-radius: 8px; cursor: pointer; text-align: center;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    /* Cards & Buttons */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px;
-    }
-    .card-title { font-size: 14px; font-weight: 700; margin: 0 0 8px 0; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
-      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 14px; border-radius: 9px; border: 1px solid var(--border);
-      background: #fff; color: var(--text); font-weight: 700; font-size: 13px;
-      cursor: pointer; user-select: none; min-height: 42px; text-decoration: none;
-    }
-    .btn:active { transform: scale(0.99); }
-    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
-    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn-dark { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
-    .btn-red { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 34px; }
-    .sr-file {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      opacity: 0; cursor: pointer; z-index: 5;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      line-height: 1.25;
+      transition: transform 0.08s, opacity 0.15s;
     }
 
-    /* Live Camera */
-    .live-box {
-      position: relative; width: 100%; max-width: 720px; margin: 0 auto;
-      background: #020617; border-radius: 12px; overflow: hidden;
-      border: 2px solid #334155;
+    .btn:active {
+      transform: scale(0.98);
     }
-    .live-box video {
-      display: block; width: 100%; height: auto; max-height: 68dvh; object-fit: cover;
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
-    .live-box canvas#liveOverlay {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+
+    .btn-slate { background: var(--slate); color: #fff; }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
     }
-    .live-hud {
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between;
-      align-items: center; padding: 8px 10px; background: #0f172a; color: #fff;
+
+    /* Camera viewport */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #cameraVideo {
+      display: none;
+    }
+
+    #cameraCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 62vh;
+      object-fit: contain;
+    }
+
+    .cam-hud {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(4px);
+      color: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 9px;
       font-size: 12px;
-    }
-    .prog-track {
-      width: 100%; height: 6px; background: #1e293b; overflow: hidden;
-    }
-    .prog-fill {
-      height: 100%; width: 0%; background: #10b981; transition: width 0.12s linear;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    /* Batch Queue Strip */
-    .batch-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
     }
-    .batch-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-    .batch-item {
-      flex: 0 0 auto; min-width: 150px; padding: 8px 10px;
-      border: 2px solid var(--border); border-radius: 10px;
-      background: #f8fafc; cursor: pointer;
-    }
-    .batch-item.active { border-color: var(--blue); background: var(--blue-bg); }
-    .batch-item-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; }
-    .batch-item-name {
-      font-size: 11px; color: var(--muted); white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis; max-width: 130px; margin: 2px 0;
-    }
-    .batch-score { font-size: 12px; font-weight: 700; color: var(--emerald); }
 
-    /* Workspace Layout */
-    .work-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 860px) {
-      .work-grid { grid-template-columns: 1.4fr 1fr; align-items: start; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      transition: width 0.12s linear;
     }
-    .canvas-wrap {
-      position: relative; background: #0f172a; border-radius: 10px;
-      overflow: hidden; border: 1px solid var(--border);
-      display: flex; justify-content: center; align-items: center;
-      min-height: 260px; touch-action: pan-y;
-    }
-    canvas#scanCanvas { display: block; max-width: 100%; height: auto; }
-    .tap-banner {
-      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-      background: var(--blue-bg); border: 1px solid #bfdbfe;
-      color: #1e40af; font-size: 12px; font-weight: 600;
-    }
-    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .stat-box {
-      padding: 8px 6px; border-radius: 8px; text-align: center;
-      border: 1px solid var(--border); background: #f8fafc;
-    }
-    .stat-val { font-size: 16px; font-weight: 800; }
-    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    /* Controls & Calibration */
-    .ctrl-group { margin-bottom: 10px; }
-    .ctrl-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-    input[type="range"] { width: 100%; }
-    .dpad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-
-    /* Answer Key Grid */
-    .key-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
-    .key-input {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-family: monospace; font-size: 13px; letter-spacing: 1px;
-      text-transform: uppercase;
+    .alert-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: none;
     }
-    .key-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
-    @media (min-width: 520px) { .key-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 900px) { .key-grid { grid-template-columns: repeat(5, 1fr); } }
-    .key-col { border: 1px solid var(--border); border-radius: 9px; padding: 6px; background: #f8fafc; }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--red-bg);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-info {
+      background: var(--blue-bg);
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Queue strip */
+    .queue-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .queue-item {
+      min-width: 170px;
+      max-width: 210px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .queue-item.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .queue-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .queue-status {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .queue-status.edited {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .queue-file {
+      font-size: 11.5px;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .queue-score {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Preview Canvas */
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    #resultCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .preview-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .ai-banner {
+      margin-top: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* 4 Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-card {
+      border-radius: 11px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .stat-green .stat-val { color: var(--green); }
+    .stat-red .stat-val { color: var(--red); }
+    .stat-blue .stat-val { color: var(--primary); }
+    .stat-amber .stat-val { color: var(--amber); }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
     .key-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 3px 2px; border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 7px;
+      background: #f8fafc;
     }
-    .key-row:last-child { border-bottom: none; }
-    .q-num { font-weight: 700; font-size: 12px; width: 24px; color: var(--muted); }
-    .opt-btns { display: flex; gap: 3px; }
-    .opt-btn {
-      width: 28px; height: 30px; border: 1px solid var(--border); border-radius: 6px;
-      background: #fff; font-weight: 700; font-size: 12px; cursor: pointer; padding: 0;
-    }
-    .opt-btn.sel { background: var(--emerald); border-color: var(--emerald); color: #fff; }
 
-    /* Modal Popup */
+    .key-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      width: 24px;
+      color: #334155;
+    }
+
+    .opt-pills {
+      display: flex;
+      gap: 3px;
+    }
+
+    .opt-pill {
+      width: 21px;
+      height: 22px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      color: #334155;
+    }
+
+    .opt-pill.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65);
-      z-index: 50; padding: 12px; align-items: center; justify-content: center;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff; width: 100%; max-width: 680px; max-height: 92dvh;
-      border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    .modal-head {
-      padding: 12px 16px; background: var(--primary); color: #fff;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .modal-body { padding: 14px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
-    .modal-foot { padding: 12px 14px; border-top: 1px solid var(--border); background: #f8fafc; }
-    .review-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
-    @media (min-width: 560px) { .review-grid { grid-template-columns: repeat(5, 1fr); } }
-    .rev-item {
-      border: 1px solid var(--border); border-radius: 8px; padding: 6px;
-      font-size: 12px; background: #fff;
-    }
-    .rev-item.ok { border-color: #86efac; background: var(--emerald-bg); }
-    .rev-item.bad { border-color: #fca5a5; background: var(--red-bg); }
-    .rev-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
-    .rev-opts { display: flex; gap: 2px; }
-    .rev-opt {
-      flex: 1; border: 1px solid var(--border); background: #fff; border-radius: 4px;
-      font-size: 11px; font-weight: 700; padding: 3px 0; cursor: pointer;
-    }
-    .rev-opt.picked { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-    /* Table & Forms */
-    .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; font-weight: 700; }
-    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .pill-ok { background: var(--emerald-bg); color: var(--emerald); }
-    .pill-warn { background: var(--red-bg); color: var(--red); }
-    .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .form-row input {
-      flex: 1; min-width: 140px; padding: 8px 10px;
-      border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    .modal-backdrop.open {
+      display: flex;
     }
-    .server-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      padding: 10px; border-radius: 10px; background: #f8fafc;
-      border: 1px solid var(--border); margin-top: 10px;
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .server-bar input {
-      flex: 1; min-width: 200px; padding: 7px 10px;
-      border: 1px solid var(--border); border-radius: 7px; font-size: 12px;
+
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .corr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .corr-row.ok { background: #f0fdf4; border-color: #bbf7d0; }
+    .corr-row.wrong { background: #fef2f2; border-color: #fecaca; }
+    .corr-row.blank { background: #fffbeb; border-color: #fde68a; }
+
+    .corr-info {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 92px;
+    }
+
+    .corr-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .corr-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .corr-btn {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .corr-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .corr-btn.is-key {
+      box-shadow: inset 0 0 0 2px #16a34a;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #334155;
+      padding: 6px 0;
+    }
+
+    @media (max-width: 420px) {
+      .btn { font-size: 11.5px; padding: 9px 6px; }
+      .stat-val { font-size: 18px; }
     }
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">
-    <div class="header-top">
-      <h1 class="title">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
-        OMR Realtime &amp; Batch Scanner 50 Soal
-      </h1>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <span class="badge ok" id="engineBadge">Engine: Lokal + Hybrid</span>
-        <span class="badge ok" id="keyBadge">Kunci: 50/50</span>
-      </div>
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">OMR Scanner — SMK Karya Bhakti Brebes</div>
+      <div class="topbar-sub">50 Soal PG (A–E) • Adaptive Threshold &amp; Auto-Warp</div>
     </div>
-    <div class="badges">
-      <span class="badge">SMK Karya Bhakti Brebes</span>
-      <span class="badge">Full-Sheet 1200×1000</span>
-      <span class="badge">Kotak Per Nomor &amp; Opsi</span>
-      <span class="badge" id="learnBadge">AI Terlatih: 10 Sampel</span>
-    </div>
-    <div class="mapel-row">
-      <label for="mapelInput">Mapel:</label>
-      <input id="mapelInput" type="text" value="Kreativitas, Inovasi dan Kewirausahaan (KIK) - XI DKV" />
-    </div>
-  </div>
+    <span class="badge-mode" id="activeModeBadge">4 Marker Sudut</span>
+  </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">1. Foto &amp; Batch</button>
-    <button class="tab-btn" data-tab="live" onclick="switchTab('live')">2. Live Kamera</button>
-    <button class="tab-btn" data-tab="key" onclick="switchTab('key')">3. Kunci (<span id="tabKeyCount">50</span>)</button>
-    <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">4. Rekap (<span id="tabRecapCount">0</span>)</button>
-  </div>
-
-  <!-- TAB 1: FOTO & BATCH -->
-  <div id="tab-scan" class="panel active">
-    <div class="card">
-      <div class="btn-row">
-        <label class="btn btn-emerald">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Upload Banyak Lembar (Batch)
-          <input class="sr-file" type="file" accept="image/*" multiple onchange="handleFilesUpload(event)" />
-        </label>
-        <label class="btn btn-blue">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Foto Kamera HP
-          <input class="sr-file" type="file" accept="image/*" capture="environment" onchange="handleFilesUpload(event)" />
-        </label>
-        <label class="btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          <span id="blankBtnLabel">Kalibrasi Lembar Kosong</span>
-          <input class="sr-file" type="file" accept="image/*" onchange="handleBlankCalibration(event)" />
-        </label>
-        <button class="btn" type="button" onclick="runDemoSheet()">Uji Simulasi</button>
-      </div>
-
-      <div class="server-bar">
-        <strong style="font-size:12px;">Backend OpenCV (Opsional):</strong>
-        <input id="backendUrlInput" type="url" placeholder="https://nama-app.up.railway.app (kosongkan untuk mode lokal)" onchange="saveConfig()" />
-        <button class="btn btn-sm btn-dark" type="button" onclick="pingBackend()">Cek Server</button>
-        <span id="serverStatusText" style="font-size:11px;color:var(--muted);">Mode Lokal Aktif (Siap Offline)</span>
-      </div>
-
-      <div id="batchStatus" style="margin-top:8px;font-size:12px;color:var(--muted);">
-        Unggah 1 atau banyak lembar sekaligus. Setiap nomor (1-50) dan opsi [A-E] ditandai kotak Hijau (Benar) / Merah (Salah). Ketuk kotak opsi langsung di foto untuk koreksi cepat.
-      </div>
+  <main class="container">
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabScan">1. Scan / Upload</button>
+      <button class="tab-btn" data-tab="tabResult">2. Hasil &amp; Antrean</button>
+      <button class="tab-btn" data-tab="tabKey">3. Kunci Jawaban</button>
     </div>
 
-    <div id="batchSection" class="card" style="display:none;">
-      <div class="batch-bar">
-        <strong style="font-size:13px;">Antrean Hasil Scan (<span id="batchCount">0</span> Lembar)</strong>
-        <div class="btn-row">
-          <button class="btn btn-sm btn-dark" onclick="openModalForCurrent()">Pop-up Koreksi</button>
-          <button class="btn btn-sm btn-blue" onclick="downloadAnnotatedPNG()">Unduh Foto Hasil (.png)</button>
-          <button class="btn btn-sm btn-emerald" onclick="exportExcel()">Unduh Excel (.xlsx)</button>
-        </div>
-      </div>
-      <div class="batch-list" id="batchList"></div>
-    </div>
-
-    <div id="workspace" class="work-grid" style="display:none;">
+    <!-- TAB 1: SCAN / UPLOAD -->
+    <section id="tabScan" class="panel active">
       <div class="card">
-        <div class="canvas-wrap" id="canvasWrap">
-          <canvas id="scanCanvas"></canvas>
+        <div class="card-header">
+          <h2 class="card-title">Pemindai Lembar Jawaban</h2>
+          <select id="sheetLayoutSelect" style="padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;font-weight:600;">
+            <option value="marker4" selected>Lembar Baru (4 Marker Kotak Hitam)</option>
+            <option value="legacy">Lembar Lama (Bingkai Tabel Jawaban)</option>
+          </select>
         </div>
-        <div class="tap-banner" id="tapFeedback">
-          Ketuk langsung kotak opsi [A-E] pada gambar untuk mengoreksi jawaban &amp; melatih AI deteksi.
-        </div>
-        <div class="stat-strip">
-          <div class="stat-box"><div class="stat-val" style="color:var(--emerald)" id="stBenar">0</div><div class="stat-lbl">Benar</div></div>
-          <div class="stat-box"><div class="stat-val" style="color:var(--red)" id="stSalah">0</div><div class="stat-lbl">Salah</div></div>
-          <div class="stat-box"><div class="stat-val" style="color:var(--blue)" id="stNilai">0</div><div class="stat-lbl">Nilai</div></div>
-          <div class="stat-box"><div class="stat-val" style="color:var(--amber)" id="stWarn">0</div><div class="stat-lbl">Kosong/Ganda</div></div>
-        </div>
-      </div>
 
-      <div class="card">
-        <h3 class="card-title">Kontrol 1 Lembar Penuh &amp; Kalibrasi</h3>
-        <div class="ctrl-group">
-          <div class="ctrl-label">
-            <span>Sensitivitas Silang (X / Slash)</span>
-            <span id="sensVal">1.00</span>
+        <div class="btn-row-2" style="margin-bottom:10px;">
+          <button id="btnStartCam" class="btn btn-blue">Mulai Kamera Real-Time</button>
+          <label class="btn btn-slate" style="margin:0;cursor:pointer;">
+            Upload Foto / Galeri
+            <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />
+          </label>
+        </div>
+
+        <div class="toggle-line">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkAutoCapture" checked />
+            <span>Auto-Jepret saat 4 marker terkunci stabil</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkContinuous" />
+            <span>Mode Massal (Lanjut Scan)</span>
+          </label>
+        </div>
+
+        <div class="camera-box" id="cameraBox">
+          <video id="cameraVideo" playsinline muted></video>
+          <canvas id="cameraCanvas" width="720" height="960"></canvas>
+          <div class="cam-hud">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span id="camStatusText">Kamera siap. Tekan "Mulai Kamera Real-Time" atau upload foto.</span>
+              <span id="camFpsText" style="color:#94a3b8;font-size:11px;"></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="stabilityBar"></div>
+            </div>
           </div>
-          <input type="range" id="sensSlider" min="0.65" max="1.40" step="0.05" value="1.00" oninput="onSensChange(this.value)" />
         </div>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn btn-sm btn-amber" id="btnLockCorners" onclick="toggleCornerLock()">Sudut: Terkunci (Aman)</button>
-          <button class="btn btn-sm btn-blue" onclick="reDetectCurrent(true)">Auto-Lock Ulang</button>
-          <button class="btn btn-sm" id="btnPick4" onclick="togglePick4()">Klik 4 Sudut Manual</button>
-        </div>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn btn-sm btn-emerald" onclick="openModalForCurrent()">Buka Pop-up Simpan</button>
-          <button class="btn btn-sm btn-red" onclick="resetManualEdits()">Reset Koreksi Manual</button>
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
-          Handle sudut <b>TL, TR, BR, BL</b> berada di luar kotak soal agar tidak menutupi angka &amp; huruf. Geser halus posisi grid:
-        </div>
-        <div class="dpad">
-          <button class="btn btn-sm" onclick="nudgeGrid(-0.004, 0)">← Kiri</button>
-          <button class="btn btn-sm" onclick="nudgeGrid(0.004, 0)">Kanan →</button>
-          <button class="btn btn-sm" onclick="nudgeGrid(0, -0.004)">↑ Atas</button>
-          <button class="btn btn-sm" onclick="nudgeGrid(0, 0.004)">↓ Bawah</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- TAB 2: LIVE KAMERA REALTIME -->
-  <div id="tab-live" class="panel">
-    <div class="card">
-      <div class="btn-row" style="margin-bottom:10px;">
-        <button class="btn btn-emerald" id="btnStartLive" onclick="startLiveCamera()">Mulai Kamera Realtime</button>
-        <button class="btn btn-red" id="btnStopLive" onclick="stopLiveCamera()" style="display:none;">Hentikan Kamera</button>
-        <button class="btn btn-blue" id="btnSnapLive" onclick="captureLiveFrameNow()" style="display:none;">Tangkap Sekarang</button>
-        <button class="btn" id="btnTorch" onclick="toggleTorch()" style="display:none;">Flash: Mati</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:0 8px;">
-          <input type="checkbox" id="chkContinuous" /> Mode Scan Beruntun (Auto-Simpan)
-        </label>
-      </div>
-
-      <div class="live-box">
-        <video id="liveVideo" autoplay playsinline muted></video>
-        <canvas id="liveOverlay"></canvas>
-        <div class="prog-track"><div class="prog-fill" id="liveStabilityBar"></div></div>
-        <div class="live-hud">
-          <span id="hudFocus">Fokus: Menunggu...</span>
-          <span id="hudMotion">Gerakan: -</span>
-          <span id="hudScore" style="color:#34d399;font-weight:800;">Nilai Live: -</span>
-          <span id="hudFps">0 ms</span>
+        <div class="btn-row" style="margin-top:10px;margin-bottom:0;">
+          <button id="btnManualSnap" class="btn btn-green" disabled>Jepret Sekarang</button>
+          <button id="btnTorch" class="btn btn-outline" disabled>Senter / Flash</button>
+          <button id="btnStopCam" class="btn btn-red" disabled>Matikan Kamera</button>
         </div>
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:var(--muted);">
-        Arahkan kamera ke blok soal 1-50 hingga bingkai putih sejajar dengan lembar jawaban. Kotak Hijau &amp; Merah muncul langsung dan otomatis tertangkap saat kamera stabil.
-      </div>
-    </div>
-  </div>
 
-  <!-- TAB 3: KUNCI JAWABAN -->
-  <div id="tab-key" class="panel">
-    <div class="card">
-      <div class="key-tools">
-        <button class="btn btn-sm btn-dark" onclick="loadDefaultKey()">Muat Kunci KIK XI DKV</button>
-        <button class="btn btn-sm btn-red" onclick="clearAllKeys()">Kosongkan</button>
-        <label style="font-size:12px;font-weight:700;margin-left:auto;">
-          Skala Nilai:
-          <input id="scaleInput" type="number" value="100" min="10" max="1000" style="width:64px;padding:5px;border:1px solid var(--border);border-radius:6px;" onchange="saveConfig()" />
-        </label>
+        <div id="camErrorAlert" class="alert-box alert-error"></div>
       </div>
-      <input id="bulkKeyInput" class="key-input" maxlength="50" placeholder="Ketik/tempel 50 huruf A-E..." oninput="onBulkKeyInput(this.value)" />
-      <div class="key-grid" id="keyGrid"></div>
-    </div>
-  </div>
+    </section>
 
-  <!-- TAB 4: REKAP NILAI -->
-  <div id="tab-recap" class="panel">
-    <div class="card">
-      <div class="batch-bar">
-        <strong style="font-size:14px;">Daftar Nilai Tersimpan (<span id="recapTotal">0</span>)</strong>
+    <!-- TAB 2: HASIL & ANTREAN -->
+    <section id="tabResult" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="queueHeaderTitle">Antrean Hasil Scan (0 Lembar)</h2>
+          <button id="btnClearQueue" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;">Hapus Semua</button>
+        </div>
+
         <div class="btn-row">
-          <button class="btn btn-sm btn-emerald" onclick="exportExcel()">Ekspor Excel (.xlsx)</button>
-          <button class="btn btn-sm btn-blue" onclick="exportCSV()">Ekspor CSV</button>
-          <button class="btn btn-sm btn-red" onclick="clearRecap()">Hapus Semua</button>
+          <button id="btnOpenCorrection" class="btn btn-slate" disabled>Pop-up Koreksi</button>
+          <button id="btnDownloadPng" class="btn btn-blue" disabled>Unduh Foto Hasil (.png)</button>
+          <button id="btnDownloadXlsx" class="btn btn-green" disabled>Unduh Excel (.xlsx)</button>
+        </div>
+
+        <div id="queueList" class="queue-list">
+          <div style="font-size:12.5px;color:#64748b;padding:8px 2px;">
+            Belum ada lembar jawaban dipindai. Gunakan kamera real-time atau upload foto pada tab 1.
+          </div>
         </div>
       </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Urutan</th>
-              <th>Keterangan / Siswa</th>
-              <th>Benar</th>
-              <th>Salah</th>
-              <th>Nilai</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="recapBody">
-            <tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data scan tersimpan.</td></tr>
-          </tbody>
-        </table>
+
+      <div class="card" id="previewCard" style="display:none;">
+        <div class="preview-wrap">
+          <canvas id="resultCanvas"></canvas>
+        </div>
+        <div class="preview-hint">
+          Tips: Anda dapat menggeser titik biru <b>TL, TR, BR, BL</b> langsung pada gambar jika posisi kertas terlipat.
+        </div>
+
+        <div class="ai-banner" id="aiFeedbackBanner">
+          Siap diperiksa — Ketuk "Pop-up Koreksi" jika ada nomor yang perlu disesuaikan.
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-green">
+            <div class="stat-val" id="statBenar">0</div>
+            <div class="stat-lbl">Benar</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-val" id="statSalah">0</div>
+            <div class="stat-lbl">Salah</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-val" id="statNilai">0</div>
+            <div class="stat-lbl">Nilai</div>
+          </div>
+          <div class="stat-card stat-amber">
+            <div class="stat-val" id="statKosong">0</div>
+            <div class="stat-lbl">Kosong/Ganda</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KUNCI JAWABAN -->
+    <section id="tabKey" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pengaturan Ujian &amp; Kunci Jawaban (50 Soal)</h2>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Mata Pelajaran</label>
+            <input type="text" id="metaMapel" value="PKK / Dasar Kejuruan" />
+          </div>
+          <div class="field">
+            <label>Kelas / Rombel</label>
+            <input type="text" id="metaKelas" value="XI DKV 1" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Input Cepat Kunci 50 Huruf (A–E)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="bulkKeyInput" maxlength="50" placeholder="Contoh: ABCDEABCDE..." style="text-transform:uppercase;font-family:monospace;letter-spacing:1px;" />
+            <button id="btnApplyBulkKey" class="btn btn-blue" style="white-space:nowrap;">Terapkan</button>
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;" id="keyCountInfo">Terisi: 50/50 soal</div>
+        </div>
+
+        <div class="key-grid" id="answerKeyGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL POP-UP KOREKSI -->
+  <div class="modal-backdrop" id="correctionModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Pop-up Koreksi Lembar Jawaban</div>
+          <div style="font-size:11.5px;color:#64748b;" id="modalFileLabel">#1</div>
+        </div>
+        <button id="btnCloseModal" class="btn btn-slate" style="padding:7px 12px;">Selesai</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" style="grid-template-columns:1.4fr 0.8fr 0.8fr;margin-bottom:2px;">
+          <div class="field">
+            <label>Nama Peserta</label>
+            <input type="text" id="editStudentName" placeholder="Nama siswa..." />
+          </div>
+          <div class="field">
+            <label>No. Peserta</label>
+            <input type="text" id="editStudentNo" placeholder="0403" />
+          </div>
+          <div class="field">
+            <label>Kelas</label>
+            <input type="text" id="editStudentClass" placeholder="XI DKV 1" />
+          </div>
+        </div>
+        <div id="correctionList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- POP-UP HASIL KOREKSI & SIMPAN -->
-<div class="modal-backdrop" id="resultModal">
-  <div class="modal">
-    <div class="modal-head">
-      <strong id="modalTitle">Hasil Koreksi Lembar Jawaban</strong>
-      <button class="btn btn-sm" onclick="closeModal()" style="padding:4px 10px;">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="stat-strip" style="margin-top:0;">
-        <div class="stat-box"><div class="stat-val" style="color:var(--emerald)" id="mBenar">0</div><div class="stat-lbl">Benar</div></div>
-        <div class="stat-box"><div class="stat-val" style="color:var(--red)" id="mSalah">0</div><div class="stat-lbl">Salah</div></div>
-        <div class="stat-box"><div class="stat-val" style="color:var(--blue)" id="mNilai">0</div><div class="stat-lbl">Nilai Akhir</div></div>
-        <div class="stat-box"><div class="stat-val" style="color:var(--amber)" id="mWarn">0</div><div class="stat-lbl">Kosong/Ganda</div></div>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:8px;">
-        Hijau = Sesuai Kunci, Merah = Tidak Sesuai / Kosong. Ketuk opsi huruf untuk mengubah manual:
-      </div>
-      <div class="review-grid" id="modalReviewGrid"></div>
-    </div>
-    <div class="modal-foot">
-      <div class="form-row">
-        <input id="scanOrderInput" type="text" placeholder="Urutan Scan (mis. Scan #1)" />
-        <input id="scanNoteInput" type="text" placeholder="Keterangan / Nama Siswa" />
-      </div>
-      <div class="btn-row" style="justify-content:flex-end;">
-        <button class="btn btn-sm" onclick="closeModal()">Tutup</button>
-        <button class="btn btn-sm btn-emerald" onclick="saveCurrentToRecap()">Simpan Nilai</button>
-      </div>
-    </div>
-  </div>
-</div>
+  <script>
+    (() => {
+      'use strict';
 
-<!-- POP-UP EXPORT & SHARE (ANDROID WEBVIEW SAFE) -->
-<div class="modal-backdrop" id="exportModal">
-  <div class="modal" style="max-width:480px;">
-    <div class="modal-head">
-      <strong id="exportModalTitle">Unduh &amp; Simpan Hasil</strong>
-      <button class="btn btn-sm" onclick="closeExportModal()" style="padding:4px 10px;">✕</button>
-    </div>
-    <div class="modal-body">
-      <p id="exportModalDesc" style="margin-top:0;font-size:13px;color:var(--muted);"></p>
-      <div class="btn-row" style="flex-direction:column;">
-        <a id="exportDirectLink" class="btn btn-emerald" download="Rekap_Nilai_OMR.xlsx" href="#">1. Ketuk di Sini untuk Mengunduh File</a>
-        <button id="exportShareBtn" class="btn btn-blue" type="button">2. Bagikan / Simpan ke HP (Drive / WA)</button>
-        <button id="exportCopyBtn" class="btn btn-dark" type="button">3. Salin Tabel (Paste ke Excel / Sheets)</button>
-      </div>
-    </div>
-  </div>
-</div>
+      // ============================================================
+      // 1. KONFIGURASI & STATE APLIKASI
+      // ============================================================
+      const TOTAL_QUESTIONS = 50;
+      const OPTIONS = ['A', 'B', 'C', 'D', 'E'];
+      const STORAGE_KEY = 'omr_smkkb_config_v2';
 
-<script>
-const DEFAULT_KEY_STR = "BDCDCBEAEBCDDDABCCDBECDDBBBBACBCDCBACCBABCCBBBCBBC";
-const OPTS = ["A", "B", "C", "D", "E"];
-const REL_COLS = [
-  0.0000, 0.0571, 0.1142, 0.1713, 0.2284,
-  0.3855, 0.4426, 0.4997, 0.5568, 0.6139,
-  0.7716, 0.8287, 0.8858, 0.9429, 1.0000
-];
-// Kompensasi bobot tinta cetak font huruf A-E berdasarkan 10 sampel PDF
-const LETTER_WEIGHT_BIAS = { A: 1.06, B: 1.24, C: 1.00, D: 1.20, E: 1.25 };
+      // Koordinat proporsional 3 kolom soal di dalam area 4 marker sudut (0..1)
+      // Kolom 1: No 1-20, Kolom 2: No 21-40, Kolom 3: No 41-50 (berhenti sebelum kotak SELAMAT MENGERJAKAN)
+      const LAYOUT_PROFILES = {
+        marker4: {
+          // Pusat kotak opsi A dan E relatif terhadap segiempat yang dibentuk 4 marker sudut
+          colOptACenterX: [0.094, 0.429, 0.765],
+          colOptECenterX: [0.282, 0.618, 0.953],
+          firstRowCenterY: 0.396,
+          lastRowCenterY: 0.919,
+          boxHalfW: 0.0155,
+          boxHalfH: 0.0105
+        },
+        legacy: {
+          // Untuk lembar lama tanpa marker luar (bingkai tabel jawaban)
+          colOptACenterX: [0.098, 0.432, 0.766],
+          colOptECenterX: [0.288, 0.622, 0.956],
+          firstRowCenterY: 0.032,
+          lastRowCenterY: 0.962,
+          boxHalfW: 0.016,
+          boxHalfH: 0.017
+        }
+      };
 
-let state = {
-  keys: DEFAULT_KEY_STR.split(""),
-  scale: 100,
-  sensitivity: 1.0,
-  backendUrl: "",
-  backendOnline: false,
-  recap: [],
-  batch: [],
-  activeIdx: -1,
-  cornersLocked: true,
-  draggingCorner: -1,
-  dragStartPx: null,
-  dragMoved: false,
-  pick4Step: -1,
-  blankMask: null,
-  aiModel: { samplesTrained: 10, dxBias: [0, 0, 0], dyBias: [0, 0, 0], sensBoost: [1.0, 1.0, 1.0] }
-};
+      const state = {
+        answerKey: Array.from({ length: TOTAL_QUESTIONS }, (_, i) => OPTIONS[i % 5]),
+        metaMapel: 'PKK / Dasar Kejuruan',
+        metaKelas: 'XI DKV 1',
+        layoutMode: 'marker4',
+        colSensitivity: [1.0, 1.0, 1.0],
+        scans: [],
+        activeScanId: null,
+        draggingCorner: null
+      };
 
-let liveState = {
-  stream: null,
-  running: false,
-  rafId: 0,
-  lastTick: 0,
-  torchOn: false,
-  stableCount: 0,
-  lastSig: "",
-  prevFrame: null,
-  offCanvas: document.createElement("canvas"),
-  offCtx: null
-};
-liveState.offCtx = liveState.offCanvas.getContext("2d", { willReadFrequently: true });
+      // Load saved config
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved) {
+          if (Array.isArray(saved.answerKey) && saved.answerKey.length === TOTAL_QUESTIONS) {
+            state.answerKey = saved.answerKey;
+          }
+          if (saved.metaMapel) state.metaMapel = saved.metaMapel;
+          if (saved.metaKelas) state.metaKelas = saved.metaKelas;
+          if (saved.layoutMode) state.layoutMode = saved.layoutMode;
+          if (Array.isArray(saved.colSensitivity) && saved.colSensitivity.length === 3) {
+            state.colSensitivity = saved.colSensitivity;
+          }
+        }
+      } catch (_) {}
 
-(function init() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("omr_kb_full_v1") || "null");
-    if (saved) {
-      if (Array.isArray(saved.keys) && saved.keys.length === 50) state.keys = saved.keys;
-      if (saved.scale) state.scale = Number(saved.scale) || 100;
-      if (Array.isArray(saved.recap)) state.recap = saved.recap;
-      if (saved.mapel) document.getElementById("mapelInput").value = saved.mapel;
-      if (saved.backendUrl) {
-        state.backendUrl = saved.backendUrl;
-        document.getElementById("backendUrlInput").value = saved.backendUrl;
-      }
-      if (saved.aiModel) state.aiModel = saved.aiModel;
-      if (Array.isArray(saved.blankMask) && saved.blankMask.length === 250) {
-        state.blankMask = new Float32Array(saved.blankMask);
-        document.getElementById("blankBtnLabel").textContent = "Lembar Kosong: Aktif";
-      }
-    }
-  } catch (e) {}
-  document.getElementById("scaleInput").value = state.scale;
-  updateLearnBadge();
-  renderKeyGrid();
-  renderRecapTable();
-  setupCanvasPointer();
-  if (state.backendUrl) pingBackend(true);
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
-})();
-
-function saveConfig() {
-  state.scale = Number(document.getElementById("scaleInput").value) || 100;
-  state.backendUrl = (document.getElementById("backendUrlInput").value || "").trim().replace(/\/+$/, "");
-  try {
-    localStorage.setItem("omr_kb_full_v1", JSON.stringify({
-      keys: state.keys,
-      scale: state.scale,
-      recap: state.recap,
-      mapel: document.getElementById("mapelInput").value,
-      backendUrl: state.backendUrl,
-      aiModel: state.aiModel,
-      blankMask: state.blankMask ? Array.from(state.blankMask) : null
-    }));
-  } catch (e) {}
-  updateKeyCounters();
-}
-
-function updateLearnBadge() {
-  document.getElementById("learnBadge").textContent = `AI Terlatih: ${state.aiModel.samplesTrained} Lembar`;
-}
-
-function switchTab(name) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  document.getElementById("tab-" + name).classList.add("active");
-  if (name !== "live" && liveState.running) stopLiveCamera();
-  if (name === "key") renderKeyGrid();
-  if (name === "recap") renderRecapTable();
-}
-
-async function pingBackend(silent = false) {
-  const url = (document.getElementById("backendUrlInput").value || "").trim().replace(/\/+$/, "");
-  state.backendUrl = url;
-  saveConfig();
-  const stEl = document.getElementById("serverStatusText");
-  const badge = document.getElementById("engineBadge");
-  if (!url) {
-    state.backendOnline = false;
-    stEl.textContent = "Mode Lokal Aktif (Siap Offline)";
-    badge.textContent = "Engine: Lokal (Offline)";
-    return;
-  }
-  stEl.textContent = "Menghubungi server OpenCV...";
-  try {
-    const res = await fetch(`${url}/health`);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    state.backendOnline = true;
-    stEl.textContent = "Terhubung ke Server OpenCV (Akurasi Tinggi Aktif)";
-    stEl.style.color = "var(--emerald)";
-    badge.textContent = "Engine: OpenCV Server";
-  } catch (err) {
-    state.backendOnline = false;
-    stEl.textContent = "Server tidak merespons — otomatis memakai Mode Lokal";
-    stEl.style.color = "var(--amber)";
-    badge.textContent = "Engine: Lokal (Fallback)";
-    if (!silent) alert("Gagal terhubung ke backend: " + err.message);
-  }
-}
-
-/* ================= KUNCI JAWABAN ================= */
-function updateKeyCounters() {
-  const filled = state.keys.filter(k => OPTS.includes(k)).length;
-  document.getElementById("keyBadge").textContent = `Kunci: ${filled}/50`;
-  document.getElementById("tabKeyCount").textContent = filled;
-  document.getElementById("bulkKeyInput").value = state.keys.map(k => k || "-").join("");
-}
-
-function renderKeyGrid() {
-  const grid = document.getElementById("keyGrid");
-  grid.innerHTML = "";
-  for (let col = 0; col < 5; col++) {
-    const colDiv = document.createElement("div");
-    colDiv.className = "key-col";
-    for (let r = 0; r < 10; r++) {
-      const idx = col * 10 + r;
-      const row = document.createElement("div");
-      row.className = "key-row";
-      const num = document.createElement("span");
-      num.className = "q-num";
-      num.textContent = String(idx + 1).padStart(2, "0") + ".";
-      const btns = document.createElement("div");
-      btns.className = "opt-btns";
-      OPTS.forEach(opt => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "opt-btn" + (state.keys[idx] === opt ? " sel" : "");
-        b.textContent = opt;
-        b.onclick = () => {
-          state.keys[idx] = state.keys[idx] === opt ? "" : opt;
-          saveConfig();
-          renderKeyGrid();
-          regradeAllBatch();
-        };
-        btns.appendChild(b);
-      });
-      row.appendChild(num);
-      row.appendChild(btns);
-      colDiv.appendChild(row);
-    }
-    grid.appendChild(colDiv);
-  }
-  updateKeyCounters();
-}
-
-function onBulkKeyInput(val) {
-  const clean = val.toUpperCase().replace(/[^A-E]/g, "").slice(0, 50);
-  for (let i = 0; i < 50; i++) state.keys[i] = clean[i] || "";
-  saveConfig();
-  renderKeyGrid();
-  regradeAllBatch();
-}
-
-function loadDefaultKey() {
-  state.keys = DEFAULT_KEY_STR.split("");
-  saveConfig();
-  renderKeyGrid();
-  regradeAllBatch();
-}
-
-function clearAllKeys() {
-  state.keys = Array(50).fill("");
-  saveConfig();
-  renderKeyGrid();
-}
-
-/* ================= KALIBRASI LEMBAR KOSONG ================= */
-async function handleBlankCalibration(evt) {
-  const file = evt.target.files && evt.target.files[0];
-  evt.target.value = "";
-  if (!file) return;
-  const imgData = await loadAndDownscaleImage(file, 1400);
-  const gray = getGrayscale(imgData.canvas, imgData.w, imgData.h);
-  const bin = adaptiveThreshold(gray, imgData.w, imgData.h, 18, 0.13);
-  const corners = autoLocateFullSheetCorners(bin, imgData.w, imgData.h);
-  const cBin = warpCanonicalBinary(bin, imgData.w, imgData.h, corners);
-  const det = analyzeCanonicalCells(cBin, 1.0, null);
-  state.blankMask = new Float32Array(det.rawInkArray);
-  document.getElementById("blankBtnLabel").textContent = "Lembar Kosong: Aktif";
-  document.getElementById("batchStatus").textContent = "Kalibrasi lembar kosong berhasil disimpan! Huruf cetak akan dikurangi otomatis saat koreksi.";
-  saveConfig();
-  if (state.activeIdx >= 0) reDetectCurrent(false);
-}
-
-/* ================= UPLOAD & BATCH PIPELINE ================= */
-async function handleFilesUpload(evt) {
-  const files = Array.from(evt.target.files || []);
-  evt.target.value = "";
-  if (!files.length) return;
-
-  const statusEl = document.getElementById("batchStatus");
-  const startBatchLen = state.batch.length;
-
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    statusEl.textContent = `Memproses lembar ${i + 1} dari ${files.length}: ${file.name}...`;
-    await new Promise(r => setTimeout(r, 15));
-    try {
-      const imgData = await loadAndDownscaleImage(file, 1450);
-      let item = null;
-
-      if (state.backendOnline && state.backendUrl) {
+      function saveConfig() {
         try {
-          item = await processWithBackend(file, imgData);
-        } catch (e) {
-          console.warn("Backend fallback to local:", e);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            answerKey: state.answerKey,
+            metaMapel: state.metaMapel,
+            metaKelas: state.metaKelas,
+            layoutMode: state.layoutMode,
+            colSensitivity: state.colSensitivity
+          }));
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // 2. DOM ELEMENTS & TAB NAVIGATION
+      // ============================================================
+      const el = {
+        tabs: document.querySelectorAll('.tab-btn'),
+        panels: document.querySelectorAll('.panel'),
+        activeModeBadge: document.getElementById('activeModeBadge'),
+        sheetLayoutSelect: document.getElementById('sheetLayoutSelect'),
+        btnStartCam: document.getElementById('btnStartCam'),
+        btnManualSnap: document.getElementById('btnManualSnap'),
+        btnTorch: document.getElementById('btnTorch'),
+        btnStopCam: document.getElementById('btnStopCam'),
+        fileInput: document.getElementById('fileInput'),
+        chkAutoCapture: document.getElementById('chkAutoCapture'),
+        chkContinuous: document.getElementById('chkContinuous'),
+        cameraVideo: document.getElementById('cameraVideo'),
+        cameraCanvas: document.getElementById('cameraCanvas'),
+        camStatusText: document.getElementById('camStatusText'),
+        camFpsText: document.getElementById('camFpsText'),
+        stabilityBar: document.getElementById('stabilityBar'),
+        camErrorAlert: document.getElementById('camErrorAlert'),
+        queueHeaderTitle: document.getElementById('queueHeaderTitle'),
+        btnClearQueue: document.getElementById('btnClearQueue'),
+        btnOpenCorrection: document.getElementById('btnOpenCorrection'),
+        btnDownloadPng: document.getElementById('btnDownloadPng'),
+        btnDownloadXlsx: document.getElementById('btnDownloadXlsx'),
+        queueList: document.getElementById('queueList'),
+        previewCard: document.getElementById('previewCard'),
+        resultCanvas: document.getElementById('resultCanvas'),
+        aiFeedbackBanner: document.getElementById('aiFeedbackBanner'),
+        statBenar: document.getElementById('statBenar'),
+        statSalah: document.getElementById('statSalah'),
+        statNilai: document.getElementById('statNilai'),
+        statKosong: document.getElementById('statKosong'),
+        metaMapel: document.getElementById('metaMapel'),
+        metaKelas: document.getElementById('metaKelas'),
+        bulkKeyInput: document.getElementById('bulkKeyInput'),
+        btnApplyBulkKey: document.getElementById('btnApplyBulkKey'),
+        keyCountInfo: document.getElementById('keyCountInfo'),
+        answerKeyGrid: document.getElementById('answerKeyGrid'),
+        correctionModal: document.getElementById('correctionModal'),
+        btnCloseModal: document.getElementById('btnCloseModal'),
+        modalFileLabel: document.getElementById('modalFileLabel'),
+        editStudentName: document.getElementById('editStudentName'),
+        editStudentNo: document.getElementById('editStudentNo'),
+        editStudentClass: document.getElementById('editStudentClass'),
+        correctionList: document.getElementById('correctionList')
+      };
+
+      function switchTab(tabId) {
+        el.tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        el.panels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      }
+
+      el.tabs.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      el.sheetLayoutSelect.value = state.layoutMode;
+      el.activeModeBadge.textContent = state.layoutMode === 'marker4' ? '4 Marker Sudut' : 'Tanpa Marker';
+      el.sheetLayoutSelect.addEventListener('change', () => {
+        state.layoutMode = el.sheetLayoutSelect.value;
+        el.activeModeBadge.textContent = state.layoutMode === 'marker4' ? '4 Marker Sudut' : 'Tanpa Marker';
+        saveConfig();
+        const active = getActiveScan();
+        if (active) {
+          regradeScan(active);
+          renderResultView();
+        }
+      });
+
+      // ============================================================
+      // 3. KUNCI JAWABAN UI
+      // ============================================================
+      el.metaMapel.value = state.metaMapel;
+      el.metaKelas.value = state.metaKelas;
+      el.metaMapel.addEventListener('input', () => { state.metaMapel = el.metaMapel.value; saveConfig(); });
+      el.metaKelas.addEventListener('input', () => { state.metaKelas = el.metaKelas.value; saveConfig(); });
+
+      function renderKeyGrid() {
+        el.bulkKeyInput.value = state.answerKey.map(k => k || '-').join('');
+        const filled = state.answerKey.filter(Boolean).length;
+        el.keyCountInfo.textContent = `Terisi: ${filled}/${TOTAL_QUESTIONS} soal`;
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+          const row = document.createElement('div');
+          row.className = 'key-row';
+          const num = document.createElement('span');
+          num.className = 'key-num';
+          num.textContent = `${i + 1}.`;
+          row.appendChild(num);
+
+          const pills = document.createElement('div');
+          pills.className = 'opt-pills';
+          OPTIONS.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-pill' + (state.answerKey[i] === opt ? ' selected' : '');
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              state.answerKey[i] = opt;
+              saveConfig();
+              renderKeyGrid();
+              state.scans.forEach(recalculateStatsOnly);
+              renderQueue();
+              renderResultView();
+            });
+            pills.appendChild(btn);
+          });
+          row.appendChild(pills);
+          frag.appendChild(row);
+        }
+        el.answerKeyGrid.innerHTML = '';
+        el.answerKeyGrid.appendChild(frag);
+      }
+
+      el.btnApplyBulkKey.addEventListener('click', () => {
+        const clean = el.bulkKeyInput.value.toUpperCase().replace(/[^A-E]/g, '');
+        if (!clean.length) return;
+        for (let i = 0; i < Math.min(clean.length, TOTAL_QUESTIONS); i++) {
+          state.answerKey[i] = clean[i];
+        }
+        saveConfig();
+        renderKeyGrid();
+        state.scans.forEach(recalculateStatsOnly);
+        renderQueue();
+        renderResultView();
+      });
+
+      renderKeyGrid();
+
+      // ============================================================
+      // 4. IMAGE PROCESSING & COMPUTER VISION PIPELINE (OMR ENGINE)
+      // ============================================================
+      const workCanvas = document.createElement('canvas');
+      const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+
+      // Pre-allocated reusable buffers to avoid GC stalls in real-time loop
+      let bufCapacity = 0;
+      let grayBuf = null;
+      let integralBuf = null;
+      let binBuf = null;
+      let visitedBuf = null;
+      let bfsQueue = null;
+
+      function ensureBuffers(size) {
+        if (size <= bufCapacity) return;
+        bufCapacity = size;
+        grayBuf = new Uint8Array(size);
+        integralBuf = new Uint32Array(size);
+        binBuf = new Uint8Array(size);
+        visitedBuf = new Uint8Array(size);
+        bfsQueue = new Int32Array(size);
+      }
+
+      function computeGrayAndIntegral(rgba, w, h) {
+        const total = w * h;
+        ensureBuffers(total);
+
+        for (let i = 0, p = 0; i < total; i++, p += 4) {
+          grayBuf[i] = (77 * rgba[p] + 150 * rgba[p + 1] + 29 * rgba[p + 2]) >> 8;
+        }
+
+        // First row integral
+        let rowSum = 0;
+        for (let x = 0; x < w; x++) {
+          rowSum += grayBuf[x];
+          integralBuf[x] = rowSum;
+        }
+        for (let y = 1; y < h; y++) {
+          rowSum = 0;
+          const rowOff = y * w;
+          const prevOff = (y - 1) * w;
+          for (let x = 0; x < w; x++) {
+            rowSum += grayBuf[rowOff + x];
+            integralBuf[rowOff + x] = integralBuf[prevOff + x] + rowSum;
+          }
         }
       }
-      if (!item) {
-        item = processSheetImageLocal(imgData, file.name);
+
+      // Bradley-Roth local adaptive thresholding (1 = dark ink, 0 = paper)
+      function adaptiveThreshold(w, h, radiusRatio = 0.022, sensitivity = 0.16) {
+        const s = Math.max(8, Math.round(w * radiusRatio));
+        const half = s >> 1;
+        const scale = Math.round((1.0 - sensitivity) * 256);
+
+        for (let y = 0; y < h; y++) {
+          const y1 = Math.max(0, y - half);
+          const y2 = Math.min(h - 1, y + half);
+          const rowOff = y * w;
+          const y2Off = y2 * w;
+          const y1Off = (y1 - 1) * w;
+
+          for (let x = 0; x < w; x++) {
+            const x1 = Math.max(0, x - half);
+            const x2 = Math.min(w - 1, x + half);
+            const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+
+            let sum = integralBuf[y2Off + x2];
+            if (y1 > 0) sum -= integralBuf[y1Off + x2];
+            if (x1 > 0) sum -= integralBuf[y2Off + (x1 - 1)];
+            if (y1 > 0 && x1 > 0) sum += integralBuf[y1Off + (x1 - 1)];
+
+            binBuf[rowOff + x] = ((grayBuf[rowOff + x] * count) << 8) < (sum * scale) ? 1 : 0;
+          }
+        }
       }
 
-      state.batch.push(item);
-      state.aiModel.samplesTrained++;
+      // Sort 4 points strictly into { tl, tr, br, bl } so left/right never swap
+      function sortCorners(pts) {
+        const byY = [...pts].sort((a, b) => a.y - b.y);
+        const top = byY.slice(0, 2).sort((a, b) => a.x - b.x);
+        const bottom = byY.slice(2, 4).sort((a, b) => a.x - b.x);
+        return {
+          tl: { x: top[0].x, y: top[0].y },
+          tr: { x: top[1].x, y: top[1].y },
+          bl: { x: bottom[0].x, y: bottom[0].y },
+          br: { x: bottom[1].x, y: bottom[1].y }
+        };
+      }
 
-      if (files.length > 1) {
-        const nextOrder = state.recap.length + 1;
-        const recId = "rec_" + Date.now() + "_" + i;
-        item.recapId = recId;
-        state.recap.push({
-          id: recId,
-          order: `Scan #${nextOrder}`,
-          note: file.name.replace(/\.[^.]+$/, ""),
-          benar: item.grade.benar,
-          salah: item.grade.salah,
-          nilai: item.grade.nilai,
-          warn: item.grade.warn,
-          answers: [...item.answers]
+      function isValidQuad(q, w, h) {
+        if (!q || !q.tl || !q.tr || !q.br || !q.bl) return false;
+        const topW = Math.hypot(q.tr.x - q.tl.x, q.tr.y - q.tl.y);
+        const botW = Math.hypot(q.br.x - q.bl.x, q.br.y - q.bl.y);
+        const leftH = Math.hypot(q.bl.x - q.tl.x, q.bl.y - q.tl.y);
+        const rightH = Math.hypot(q.br.x - q.tr.x, q.br.y - q.tr.y);
+
+        if (topW < w * 0.35 || botW < w * 0.35) return false;
+        if (leftH < h * 0.35 || rightH < h * 0.35) return false;
+        if (topW / botW > 1.45 || botW / topW > 1.45) return false;
+        if (leftH / rightH > 1.45 || rightH / leftH > 1.45) return false;
+
+        // Shoelace area check
+        const area = 0.5 * Math.abs(
+          q.tl.x * q.tr.y - q.tr.x * q.tl.y +
+          q.tr.x * q.br.y - q.br.x * q.tr.y +
+          q.br.x * q.bl.y - q.bl.x * q.br.y +
+          q.bl.x * q.tl.y - q.tl.x * q.bl.y
+        );
+        return area > (w * h * 0.18);
+      }
+
+      // Detect the 4 black square fiducial markers with white interior + crosshair
+      function detectFourCornerMarkers(w, h) {
+        visitedBuf.fill(0, 0, w * h);
+        const minBox = Math.max(12, Math.round(w * 0.022));
+        const maxBox = Math.round(w * 0.12);
+        const candidates = [];
+
+        for (let y = 2; y < h - 2; y += 2) {
+          const rowOff = y * w;
+          for (let x = 2; x < w - 2; x += 2) {
+            const startIdx = rowOff + x;
+            if (binBuf[startIdx] === 0 || visitedBuf[startIdx]) continue;
+
+            // BFS connected component
+            let head = 0;
+            let tail = 0;
+            bfsQueue[tail++] = startIdx;
+            visitedBuf[startIdx] = 1;
+
+            let minX = x, maxX = x, minY = y, maxY = y;
+            let pixelCount = 0;
+
+            while (head < tail) {
+              const idx = bfsQueue[head++];
+              const cx = idx % w;
+              const cy = (idx - cx) / w;
+              pixelCount++;
+
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+
+              // Abort oversized blobs early (headers, lines, shadows)
+              if (maxX - minX > maxBox || maxY - minY > maxBox) {
+                pixelCount = -1;
+                break;
+              }
+
+              // 4-connected neighbors
+              if (cx > 0 && binBuf[idx - 1] && !visitedBuf[idx - 1]) {
+                visitedBuf[idx - 1] = 1;
+                bfsQueue[tail++] = idx - 1;
+              }
+              if (cx + 1 < w && binBuf[idx + 1] && !visitedBuf[idx + 1]) {
+                visitedBuf[idx + 1] = 1;
+                bfsQueue[tail++] = idx + 1;
+              }
+              if (cy > 0 && binBuf[idx - w] && !visitedBuf[idx - w]) {
+                visitedBuf[idx - w] = 1;
+                bfsQueue[tail++] = idx - w;
+              }
+              if (cy + 1 < h && binBuf[idx + w] && !visitedBuf[idx + w]) {
+                visitedBuf[idx + w] = 1;
+                bfsQueue[tail++] = idx + w;
+              }
+            }
+
+            if (pixelCount < 0) continue;
+            const bw = maxX - minX + 1;
+            const bh = maxY - minY + 1;
+            if (bw < minBox || bh < minBox || bw > maxBox || bh > maxBox) continue;
+
+            const aspect = bw / bh;
+            if (aspect < 0.65 || aspect > 1.50) continue;
+
+            const bboxArea = bw * bh;
+            const fillRatio = pixelCount / bboxArea;
+            // Hollow square + crosshair has fill ratio roughly 0.30..0.82
+            if (fillRatio < 0.28 || fillRatio > 0.84) continue;
+
+            // Check hollow interior ring + center crosshair
+            const cX = Math.round((minX + maxX) * 0.5);
+            const cY = Math.round((minY + maxY) * 0.5);
+            const innerX1 = Math.round(minX + bw * 0.24);
+            const innerX2 = Math.round(maxX - bw * 0.24);
+            const innerY1 = Math.round(minY + bh * 0.24);
+            const innerY2 = Math.round(maxY - bh * 0.24);
+
+            let innerTotal = 0;
+            let innerWhite = 0;
+            for (let iy = innerY1; iy <= innerY2; iy++) {
+              const iOff = iy * w;
+              for (let ix = innerX1; ix <= innerX2; ix++) {
+                innerTotal++;
+                if (binBuf[iOff + ix] === 0) innerWhite++;
+              }
+            }
+            const whiteRatio = innerTotal > 0 ? innerWhite / innerTotal : 0;
+            if (whiteRatio < 0.35 || whiteRatio > 0.94) continue;
+
+            // Check dark pixel near exact center (crosshair '+')
+            let hasCrossCenter = false;
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                if (binBuf[(cY + dy) * w + (cX + dx)] === 1) {
+                  hasCrossCenter = true;
+                  break;
+                }
+              }
+              if (hasCrossCenter) break;
+            }
+
+            const score = (hasCrossCenter ? 2.0 : 1.0) * (1.0 - Math.abs(1 - aspect)) * bboxArea;
+            candidates.push({ x: cX, y: cY, bw, bh, score });
+          }
+        }
+
+        if (candidates.length < 4) return null;
+
+        // Pick best marker in each quadrant (TL, TR, BL, BR)
+        const midX = w * 0.5;
+        const midY = h * 0.5;
+        const qTL = candidates.filter(c => c.x < midX && c.y < midY).sort((a, b) => b.score - a.score)[0];
+        const qTR = candidates.filter(c => c.x >= midX && c.y < midY).sort((a, b) => b.score - a.score)[0];
+        const qBL = candidates.filter(c => c.x < midX && c.y >= midY).sort((a, b) => b.score - a.score)[0];
+        const qBR = candidates.filter(c => c.x >= midX && c.y >= midY).sort((a, b) => b.score - a.score)[0];
+
+        if (!qTL || !qTR || !qBL || !qBR) return null;
+        const sorted = sortCorners([qTL, qTR, qBL, qBR]);
+        return isValidQuad(sorted, w, h) ? sorted : null;
+      }
+
+      // Fallback auto-border detection for legacy sheets without 4 corner markers
+      function detectLegacySheetQuad(w, h) {
+        return {
+          tl: { x: Math.round(w * 0.08), y: Math.round(h * 0.33) },
+          tr: { x: Math.round(w * 0.92), y: Math.round(h * 0.33) },
+          br: { x: Math.round(w * 0.92), y: Math.round(h * 0.87) },
+          bl: { x: Math.round(w * 0.08), y: Math.round(h * 0.87) }
+        };
+      }
+
+      // Compute 3x3 homography mapping destination rectangle (0..dstW, 0..dstH) -> source quad
+      function computeHomography(dstW, dstH, quad) {
+        const src = [quad.tl, quad.tr, quad.br, quad.bl];
+        const dst = [
+          { x: 0, y: 0 },
+          { x: dstW, y: 0 },
+          { x: dstW, y: dstH },
+          { x: 0, y: dstH }
+        ];
+
+        const A = [];
+        for (let i = 0; i < 4; i++) {
+          const dx = dst[i].x, dy = dst[i].y;
+          const sx = src[i].x, sy = src[i].y;
+          A.push([dx, dy, 1, 0, 0, 0, -dx * sx, -dy * sx, sx]);
+          A.push([0, 0, 0, dx, dy, 1, -dx * sy, -dy * sy, sy]);
+        }
+
+        // Gaussian elimination with partial pivoting
+        for (let col = 0; col < 8; col++) {
+          let pivot = col;
+          for (let row = col + 1; row < 8; row++) {
+            if (Math.abs(A[row][col]) > Math.abs(A[pivot][col])) pivot = row;
+          }
+          if (Math.abs(A[pivot][col]) < 1e-9) return null;
+          [A[col], A[pivot]] = [A[pivot], A[col]];
+
+          const div = A[col][col];
+          for (let j = col; j <= 8; j++) A[col][j] /= div;
+
+          for (let row = 0; row < 8; row++) {
+            if (row === col) continue;
+            const factor = A[row][col];
+            for (let j = col; j <= 8; j++) {
+              A[row][j] -= factor * A[col][j];
+            }
+          }
+        }
+
+        return [
+          A[0][8], A[1][8], A[2][8],
+          A[3][8], A[4][8], A[5][8],
+          A[6][8], A[7][8], 1
+        ];
+      }
+
+      // Bilinear warp grayscale image into canonical (warpW x warpH)
+      function warpGrayscale(srcGray, srcW, srcH, quad, warpW, warpH) {
+        const H = computeHomography(warpW, warpH, quad);
+        if (!H) return null;
+
+        const out = new Uint8Array(warpW * warpH);
+        const h0 = H[0], h1 = H[1], h2 = H[2];
+        const h3 = H[3], h4 = H[4], h5 = H[5];
+        const h6 = H[6], h7 = H[7];
+
+        for (let y = 0; y < warpH; y++) {
+          const outOff = y * warpW;
+          let numX = h1 * y + h2;
+          let numY = h4 * y + h5;
+          let den = h7 * y + 1;
+
+          for (let x = 0; x < warpW; x++) {
+            const invDen = 1 / den;
+            const sx = numX * invDen;
+            const sy = numY * invDen;
+
+            const x0 = sx | 0;
+            const y0 = sy | 0;
+            if (x0 >= 0 && x0 < srcW - 1 && y0 >= 0 && y0 < srcH - 1) {
+              const fx = sx - x0;
+              const fy = sy - y0;
+              const idx = y0 * srcW + x0;
+              const p00 = srcGray[idx];
+              const p10 = srcGray[idx + 1];
+              const p01 = srcGray[idx + srcW];
+              const p11 = srcGray[idx + srcW + 1];
+
+              const top = p00 + (p10 - p00) * fx;
+              const bot = p01 + (p11 - p01) * fx;
+              out[outOff + x] = (top + (bot - top) * fy) | 0;
+            } else {
+              out[outOff + x] = 255;
+            }
+
+            numX += h0;
+            numY += h3;
+            den += h6;
+          }
+        }
+        return out;
+      }
+
+      // Local adaptive binary map on warped image
+      function binarizeWarped(warpedGray, w, h) {
+        const total = w * h;
+        const integ = new Uint32Array(total);
+        const bin = new Uint8Array(total);
+
+        let rowSum = 0;
+        for (let x = 0; x < w; x++) {
+          rowSum += warpedGray[x];
+          integ[x] = rowSum;
+        }
+        for (let y = 1; y < h; y++) {
+          rowSum = 0;
+          const rOff = y * w;
+          const pOff = (y - 1) * w;
+          for (let x = 0; x < w; x++) {
+            rowSum += warpedGray[rOff + x];
+            integ[rOff + x] = integ[pOff + x] + rowSum;
+          }
+        }
+
+        const half = Math.max(8, Math.round(w * 0.015));
+        const scale = Math.round((1.0 - 0.14) * 256);
+
+        for (let y = 0; y < h; y++) {
+          const y1 = Math.max(0, y - half);
+          const y2 = Math.min(h - 1, y + half);
+          const rOff = y * w;
+          const y2Off = y2 * w;
+          const y1Off = (y1 - 1) * w;
+
+          for (let x = 0; x < w; x++) {
+            const x1 = Math.max(0, x - half);
+            const x2 = Math.min(w - 1, x + half);
+            const cnt = (x2 - x1 + 1) * (y2 - y1 + 1);
+
+            let sum = integ[y2Off + x2];
+            if (y1 > 0) sum -= integ[y1Off + x2];
+            if (x1 > 0) sum -= integ[y2Off + (x1 - 1)];
+            if (y1 > 0 && x1 > 0) sum += integ[y1Off + (x1 - 1)];
+
+            bin[rOff + x] = ((warpedGray[rOff + x] * cnt) << 8) < (sum * scale) ? 1 : 0;
+          }
+        }
+        return bin;
+      }
+
+      // Measure dark pixel density inside inner core of an option box (excluding border outline)
+      function measureInnerBoxInk(bin, w, h, cxNorm, cyNorm, halfWNorm, halfHNorm) {
+        // Use 72% inner core so printed rectangle border lines do not inflate score
+        const rx = Math.max(1, Math.round((cxNorm - halfWNorm * 0.72) * w));
+        const ry = Math.max(1, Math.round((cyNorm - halfHNorm * 0.72) * h));
+        const rw = Math.max(2, Math.round(halfWNorm * 1.44 * w));
+        const rh = Math.max(2, Math.round(halfHNorm * 1.44 * h));
+
+        const xEnd = Math.min(w, rx + rw);
+        const yEnd = Math.min(h, ry + rh);
+        let dark = 0;
+        let total = 0;
+
+        for (let y = ry; y < yEnd; y++) {
+          const rOff = y * w;
+          for (let x = rx; x < xEnd; x++) {
+            total++;
+            if (bin[rOff + x] === 1) dark++;
+          }
+        }
+        return total > 0 ? dark / total : 0;
+      }
+
+      // Grade all 50 questions (stops at Q50, never scans SELAMAT MENGERJAKAN box)
+      function gradeWarpedSheet(warpedBin, warpW, warpH, layoutMode, colSensitivity) {
+        const prof = LAYOUT_PROFILES[layoutMode] || LAYOUT_PROFILES.marker4;
+        const rowsPerCol = 20;
+        const rowStepY = (prof.lastRowCenterY - prof.firstRowCenterY) / (rowsPerCol - 1);
+        const questions = [];
+
+        for (let q = 1; q <= TOTAL_QUESTIONS; q++) {
+          const colIdx = Math.floor((q - 1) / rowsPerCol); // 0, 1, 2
+          const rowIdx = (q - 1) % rowsPerCol;             // 0..19 (max 9 for col 2)
+
+          const optACx = prof.colOptACenterX[colIdx];
+          const optECx = prof.colOptECenterX[colIdx];
+          const optStepX = (optECx - optACx) / 4;
+          const cy = prof.firstRowCenterY + rowIdx * rowStepY;
+
+          const boxes = [];
+          const densities = [];
+
+          for (let optIdx = 0; optIdx < 5; optIdx++) {
+            const cx = optACx + optIdx * optStepX;
+            boxes.push({
+              opt: OPTIONS[optIdx],
+              cx,
+              cy,
+              halfW: prof.boxHalfW,
+              halfH: prof.boxHalfH
+            });
+            const rawInk = measureInnerBoxInk(
+              warpedBin,
+              warpW,
+              warpH,
+              cx,
+              cy,
+              prof.boxHalfW,
+              prof.boxHalfH
+            );
+            densities.push(rawInk * (colSensitivity[colIdx] || 1.0));
+          }
+
+          // Subtract row median ink density so printed letters A B C D E cancel out
+          const sortedD = [...densities].sort((a, b) => a - b);
+          const baseline = sortedD[2];
+          const netScores = densities.map(d => Math.max(0, d - baseline));
+
+          const ranked = netScores
+            .map((score, idx) => ({ score, idx }))
+            .sort((a, b) => b.score - a.score);
+
+          const best = ranked[0];
+          const second = ranked[1];
+
+          let detected = null;
+          let flag = 'OK';
+
+          if (best.score < 0.085) {
+            detected = null;
+            flag = 'KOSONG';
+          } else if (second.score > 0.075 && (best.score - second.score) < 0.045) {
+            detected = null;
+            flag = 'GANDA';
+          } else {
+            detected = OPTIONS[best.idx];
+            flag = 'OK';
+          }
+
+          questions.push({
+            no: q,
+            col: colIdx,
+            detected,
+            flag,
+            boxes,
+            netScores
+          });
+        }
+
+        return questions;
+      }
+
+      // ============================================================
+      // 5. CAMERA REAL-TIME LOOP (WITH GUARD, THROTTLE & AUTO-CAPTURE)
+      // ============================================================
+      let mediaStream = null;
+      let rafId = null;
+      let lastAnalysisTime = 0;
+      let stableFrames = 0;
+      let lastCorners = null;
+      let torchOn = false;
+
+      function showCamError(msg) {
+        if (!msg) {
+          el.camErrorAlert.classList.remove('show');
+          el.camErrorAlert.textContent = '';
+          return;
+        }
+        el.camErrorAlert.textContent = msg;
+        el.camErrorAlert.classList.add('show');
+      }
+
+      function playBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        } catch (_) {}
+      }
+
+      async function startCamera() {
+        showCamError('');
+
+        if (!window.isSecureContext) {
+          showCamError('Error Kamera: Browser memblokir kamera karena halaman tidak dibuka lewat HTTPS atau localhost.');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCamError('Error Kamera: Perangkat atau WebView ini tidak mendukung akses getUserMedia.');
+          return;
+        }
+
+        stopCamera();
+
+        try {
+          el.camStatusText.textContent = 'Membuka kamera belakang...';
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1280 },
+                height: { ideal: 960 }
+              },
+              audio: false
+            });
+          } catch (_) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+
+          el.cameraVideo.srcObject = mediaStream;
+          await el.cameraVideo.play();
+
+          el.btnManualSnap.disabled = false;
+          el.btnStopCam.disabled = false;
+
+          const track = mediaStream.getVideoTracks()[0];
+          const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+          el.btnTorch.disabled = !caps.torch;
+
+          stableFrames = 0;
+          lastCorners = null;
+          el.stabilityBar.style.width = '0%';
+          rafId = requestAnimationFrame(realtimeCameraLoop);
+        } catch (err) {
+          const reason = err && err.name ? `${err.name}: ${err.message}` : String(err);
+          showCamError(`Gagal membuka kamera (${reason}). Pastikan izin kamera diizinkan di browser HP Anda.`);
+          el.camStatusText.textContent = 'Kamera tidak aktif.';
+        }
+      }
+
+      function stopCamera() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        torchOn = false;
+        el.btnManualSnap.disabled = true;
+        el.btnTorch.disabled = true;
+        el.btnStopCam.disabled = true;
+        el.stabilityBar.style.width = '0%';
+      }
+
+      el.btnStartCam.addEventListener('click', startCamera);
+      el.btnStopCam.addEventListener('click', () => {
+        stopCamera();
+        el.camStatusText.textContent = 'Kamera dimatikan.';
+      });
+
+      el.btnTorch.addEventListener('click', async () => {
+        if (!mediaStream) return;
+        const track = mediaStream.getVideoTracks()[0];
+        if (!track) return;
+        try {
+          torchOn = !torchOn;
+          await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        } catch (_) {
+          showCamError('Lampu flash/senter tidak didukung pada mode kamera ini.');
+        }
+      });
+
+      function realtimeCameraLoop(now) {
+        if (!mediaStream) return;
+        rafId = requestAnimationFrame(realtimeCameraLoop);
+
+        const video = el.cameraVideo;
+        if (!video || video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) {
+          return;
+        }
+
+        // Sync display canvas size
+        if (el.cameraCanvas.width !== video.videoWidth || el.cameraCanvas.height !== video.videoHeight) {
+          el.cameraCanvas.width = video.videoWidth;
+          el.cameraCanvas.height = video.videoHeight;
+        }
+
+        const dispCtx = el.cameraCanvas.getContext('2d');
+        dispCtx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+
+        // Draw guide frame & current detected quad at full smooth framerate
+        drawCameraOverlay(dispCtx, video.videoWidth, video.videoHeight, lastCorners);
+
+        // Throttle heavy CV pixel loop to ~6 FPS (165ms) so mobile UI stays smooth
+        if (now - lastAnalysisTime < 165) return;
+        lastAnalysisTime = now;
+
+        const t0 = performance.now();
+        try {
+          const targetW = 720;
+          const scale = targetW / video.videoWidth;
+          const targetH = Math.round(video.videoHeight * scale);
+          if (workCanvas.width !== targetW || workCanvas.height !== targetH) {
+            workCanvas.width = targetW;
+            workCanvas.height = targetH;
+          }
+
+          workCtx.drawImage(video, 0, 0, targetW, targetH);
+          const imgData = workCtx.getImageData(0, 0, targetW, targetH);
+          computeGrayAndIntegral(imgData.data, targetW, targetH);
+          adaptiveThreshold(targetW, targetH, 0.022, 0.16);
+
+          const detected = state.layoutMode === 'marker4'
+            ? detectFourCornerMarkers(targetW, targetH)
+            : detectLegacySheetQuad(targetW, targetH);
+
+          const dt = Math.round(performance.now() - t0);
+          el.camFpsText.textContent = `${dt} ms`;
+
+          if (detected) {
+            const invScale = 1 / scale;
+            const scaledCorners = {
+              tl: { x: detected.tl.x * invScale, y: detected.tl.y * invScale },
+              tr: { x: detected.tr.x * invScale, y: detected.tr.y * invScale },
+              br: { x: detected.br.x * invScale, y: detected.br.y * invScale },
+              bl: { x: detected.bl.x * invScale, y: detected.bl.y * invScale }
+            };
+
+            if (lastCorners && state.layoutMode === 'marker4') {
+              const drift =
+                Math.hypot(scaledCorners.tl.x - lastCorners.tl.x, scaledCorners.tl.y - lastCorners.tl.y) +
+                Math.hypot(scaledCorners.tr.x - lastCorners.tr.x, scaledCorners.tr.y - lastCorners.tr.y) +
+                Math.hypot(scaledCorners.br.x - lastCorners.br.x, scaledCorners.br.y - lastCorners.br.y) +
+                Math.hypot(scaledCorners.bl.x - lastCorners.bl.x, scaledCorners.bl.y - lastCorners.bl.y);
+
+              if (drift < video.videoWidth * 0.03) {
+                stableFrames++;
+              } else {
+                stableFrames = 1;
+              }
+            } else {
+              stableFrames = 1;
+            }
+
+            lastCorners = scaledCorners;
+            const pct = Math.min(100, stableFrames * 25);
+            el.stabilityBar.style.width = `${pct}%`;
+
+            if (state.layoutMode === 'marker4') {
+              el.camStatusText.textContent = stableFrames >= 4
+                ? '4 Marker terkunci! Memproses lembar...'
+                : `4 Marker terdeteksi — tahan stabil (${pct}%)`;
+
+              if (el.chkAutoCapture.checked && stableFrames >= 4) {
+                stableFrames = 0;
+                el.stabilityBar.style.width = '0%';
+                captureFromVideoFrame();
+              }
+            } else {
+              el.camStatusText.textContent = 'Posisikan garis biru di batas tabel jawaban lalu tekan "Jepret Sekarang".';
+            }
+          } else {
+            lastCorners = null;
+            stableFrames = 0;
+            el.stabilityBar.style.width = '0%';
+            el.camStatusText.textContent = 'Arahkan kamera hingga ke-4 marker kotak hitam sudut terlihat jelas.';
+          }
+        } catch (err) {
+          console.warn('Frame dilewati:', err);
+        }
+      }
+
+      function drawCameraOverlay(ctx, w, h, corners) {
+        ctx.save();
+        // Subtle guide margin
+        const mx = w * 0.07;
+        const my = h * 0.05;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeRect(mx, my, w - mx * 2, h - my * 2);
+        ctx.setLineDash([]);
+
+        if (corners) {
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = Math.max(3, w * 0.004);
+          ctx.beginPath();
+          ctx.moveTo(corners.tl.x, corners.tl.y);
+          ctx.lineTo(corners.tr.x, corners.tr.y);
+          ctx.lineTo(corners.br.x, corners.br.y);
+          ctx.lineTo(corners.bl.x, corners.bl.y);
+          ctx.closePath();
+          ctx.stroke();
+
+          const labels = [
+            ['TL', corners.tl],
+            ['TR', corners.tr],
+            ['BR', corners.br],
+            ['BL', corners.bl]
+          ];
+          labels.forEach(([txt, pt]) => {
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, Math.max(10, w * 0.014), 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.max(11, Math.round(w * 0.015))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, pt.x, pt.y);
+          });
+        }
+        ctx.restore();
+      }
+
+      function captureFromVideoFrame() {
+        const video = el.cameraVideo;
+        if (!video || video.videoWidth === 0) return;
+
+        const c = document.createElement('canvas');
+        const maxEdge = 1200;
+        const scale = Math.min(1, maxEdge / Math.max(video.videoWidth, video.videoHeight));
+        c.width = Math.round(video.videoWidth * scale);
+        c.height = Math.round(video.videoHeight * scale);
+        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+
+        const initialCorners = lastCorners
+          ? {
+              tl: { x: lastCorners.tl.x * scale, y: lastCorners.tl.y * scale },
+              tr: { x: lastCorners.tr.x * scale, y: lastCorners.tr.y * scale },
+              br: { x: lastCorners.br.x * scale, y: lastCorners.br.y * scale },
+              bl: { x: lastCorners.bl.x * scale, y: lastCorners.bl.y * scale }
+            }
+          : null;
+
+        const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
+        processNewSheetCanvas(c, `Scan_${stamp}.jpg`, initialCorners);
+        playBeep();
+
+        if (!el.chkContinuous.checked) {
+          stopCamera();
+          switchTab('tabResult');
+        }
+      }
+
+      el.btnManualSnap.addEventListener('click', captureFromVideoFrame);
+
+      // ============================================================
+      // 6. UPLOAD IMAGE FILE(S)
+      // ============================================================
+      el.fileInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        for (const file of files) {
+          try {
+            const img = await loadImageFromFile(file);
+            const c = document.createElement('canvas');
+            const maxEdge = 1200;
+            const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            processNewSheetCanvas(c, file.name, null);
+          } catch (err) {
+            showCamError(`Gagal membaca file ${file.name}: ${err.message}`);
+          }
+        }
+        el.fileInput.value = '';
+        switchTab('tabResult');
+      });
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Format gambar tidak didukung'));
+          };
+          img.src = url;
         });
       }
-    } catch (err) {
-      console.error("Gagal memproses:", file.name, err);
-    }
-  }
 
-  updateLearnBadge();
-  saveConfig();
-  renderRecapTable();
-  document.getElementById("batchSection").style.display = "block";
-  document.getElementById("workspace").style.display = "grid";
+      // ============================================================
+      // 7. GRADING, QUEUE MANAGEMENT & MANUAL OVERRIDE
+      // ============================================================
+      function processNewSheetCanvas(srcCanvas, fileName, presetCorners) {
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        const rgba = ctx.getImageData(0, 0, w, h).data;
 
-  const targetIdx = state.batch.length - 1;
-  if (targetIdx >= startBatchLen) {
-    selectBatchItem(files.length > 1 ? startBatchLen : targetIdx);
-    renderBatchList();
-    if (files.length === 1) {
-      openModalForCurrent();
-      statusEl.textContent = `Selesai mendeteksi ${files[0].name}. Kotak hijau = Benar, merah = Salah.`;
-    } else {
-      statusEl.textContent = `Selesai! ${files.length} lembar otomatis terdeteksi & tersimpan ke Rekap Nilai.`;
-    }
-  }
-}
+        computeGrayAndIntegral(rgba, w, h);
+        adaptiveThreshold(w, h, 0.022, 0.16);
 
-async function processWithBackend(fileOrBlob, imgData) {
-  const form = new FormData();
-  form.append("file", fileOrBlob, fileOrBlob.name || "frame.jpg");
-  form.append("answer_key", state.keys.map(k => k || "-").join(""));
-  form.append("scale", String(state.scale));
-  form.append("sensitivity", String(state.sensitivity));
+        let corners = presetCorners;
+        if (!corners) {
+          corners = state.layoutMode === 'marker4'
+            ? detectFourCornerMarkers(w, h)
+            : detectLegacySheetQuad(w, h);
+        }
 
-  const res = await fetch(`${state.backendUrl}/api/scan`, { method: "POST", body: form });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const data = await res.json();
+        if (!corners) {
+          // Fallback safe frame so user can still drag corners manually
+          corners = {
+            tl: { x: Math.round(w * 0.07), y: Math.round(h * 0.05) },
+            tr: { x: Math.round(w * 0.93), y: Math.round(h * 0.05) },
+            br: { x: Math.round(w * 0.93), y: Math.round(h * 0.95) },
+            bl: { x: Math.round(w * 0.07), y: Math.round(h * 0.95) }
+          };
+        }
 
-  const gray = getGrayscale(imgData.canvas, imgData.w, imgData.h);
-  const bin = adaptiveThreshold(gray, imgData.w, imgData.h, 18, 0.13);
-  const corners = data.corners && data.corners.length === 4 ? data.corners : autoLocateFullSheetCorners(bin, imgData.w, imgData.h);
-  const cBin = warpCanonicalBinary(bin, imgData.w, imgData.h, corners);
-  const localDet = analyzeCanonicalCells(cBin, state.sensitivity, state.blankMask);
+        const scanObj = {
+          id: Date.now() + Math.random(),
+          fileName,
+          studentName: '',
+          studentNo: '',
+          studentClass: state.metaKelas,
+          srcCanvas,
+          corners: sortCorners([corners.tl, corners.tr, corners.br, corners.bl]),
+          questions: [],
+          manualOverrides: {},
+          feedbackNote: '',
+          stats: { benar: 0, salah: 0, nilai: 0, kosongGanda: 0 }
+        };
 
-  const answers = data.answers || localDet.answers;
-  const details = localDet.details.map((d, i) => ({
-    ...d,
-    chosen: answers[i] || "",
-    status: data.details && data.details[i] ? data.details[i].status : d.status
-  }));
+        regradeScan(scanObj);
+        state.scans.push(scanObj);
+        state.activeScanId = scanObj.id;
 
-  return {
-    id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    fileName: fileOrBlob.name || "Live_Capture.jpg",
-    canvas: imgData.canvas,
-    w: imgData.w,
-    h: imgData.h,
-    bin,
-    corners,
-    answers,
-    details,
-    manualFlags: Array(50).fill(false),
-    grade: gradeAnswers(answers),
-    recapId: null
-  };
-}
-
-function loadAndDownscaleImage(file, maxDim) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      let w = img.naturalWidth || img.width;
-      let h = img.naturalHeight || img.height;
-      if (Math.max(w, h) > maxDim) {
-        const s = maxDim / Math.max(w, h);
-        w = Math.round(w * s);
-        h = Math.round(h * s);
+        renderQueue();
+        renderResultView();
       }
-      const off = document.createElement("canvas");
-      off.width = w; off.height = h;
-      off.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, w, h);
-      resolve({ canvas: off, w, h });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Gagal memuat gambar"));
-    };
-    img.src = url;
-  });
-}
 
-function runDemoSheet() {
-  const w = 900, h = 1200;
-  const off = document.createElement("canvas");
-  off.width = w; off.height = h;
-  const ctx = off.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, w, h);
+      function regradeScan(scan) {
+        const w = scan.srcCanvas.width;
+        const h = scan.srcCanvas.height;
+        const rgba = scan.srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        const localGray = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < w * h; i++, p += 4) {
+          localGray[i] = (77 * rgba[p] + 150 * rgba[p + 1] + 29 * rgba[p + 2]) >> 8;
+        }
 
-  ctx.fillStyle = "#0f172a";
-  ctx.textAlign = "center";
-  ctx.font = "bold 18px sans-serif";
-  ctx.fillText("SMK KARYA BHAKTI BREBES", w / 2, 52);
-  ctx.fillRect(50, 112, w - 100, 3);
-  ctx.fillRect(50, 117, w - 100, 1.5);
-  ctx.fillRect(50, 1110, w - 100, 2.5);
-  ctx.fillRect(50, 1115, w - 100, 1.5);
+        const warpW = 900;
+        const warpH = 1200;
+        const warpedGray = warpGrayscale(localGray, w, h, scan.corners, warpW, warpH);
+        if (!warpedGray) return;
 
-  const x1 = w * 0.145, x2 = w * 0.925, spanX = x2 - x1;
-  const y1 = h * 0.301, y2 = h * 0.8805, spanY = y2 - y1;
-  const sampleAns = DEFAULT_KEY_STR.split("");
-  sampleAns[6] = "A";
-  sampleAns[34] = "C";
+        const warpedBin = binarizeWarped(warpedGray, warpW, warpH);
+        const graded = gradeWarpedSheet(warpedBin, warpW, warpH, state.layoutMode, state.colSensitivity);
 
-  ctx.font = "bold 15px monospace";
-  ctx.textBaseline = "middle";
-  for (let q = 0; q < 50; q++) {
-    const colGrp = Math.floor(q / 20);
-    const rowIdx = q % 20;
-    const cy = y1 + (rowIdx / 19) * spanY;
-    const numX = x1 + REL_COLS[colGrp * 5] * spanX - 38;
-    ctx.fillStyle = "#111";
-    ctx.fillText(String(q + 1) + ".", numX, cy);
-    for (let o = 0; o < 5; o++) {
-      const cx = x1 + REL_COLS[colGrp * 5 + o] * spanX;
-      ctx.fillStyle = "#111";
-      ctx.fillText(OPTS[o], cx, cy);
-      if (sampleAns[q] === OPTS[o]) {
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 2.4;
+        // Preserve any explicit manual corrections
+        graded.forEach(q => {
+          if (Object.prototype.hasOwnProperty.call(scan.manualOverrides, q.no)) {
+            q.detected = scan.manualOverrides[q.no];
+            q.flag = q.detected ? 'MANUAL' : 'KOSONG';
+          }
+        });
+
+        scan.questions = graded;
+        recalculateStatsOnly(scan);
+      }
+
+      function recalculateStatsOnly(scan) {
+        let benar = 0;
+        let salah = 0;
+        let kosongGanda = 0;
+
+        scan.questions.forEach((q, idx) => {
+          const key = state.answerKey[idx];
+          if (!q.detected) {
+            kosongGanda++;
+            salah++;
+          } else if (key && q.detected === key) {
+            benar++;
+          } else {
+            salah++;
+          }
+        });
+
+        const nilai = Math.round((benar / TOTAL_QUESTIONS) * 100);
+        scan.stats = { benar, salah, nilai, kosongGanda };
+      }
+
+      function getActiveScan() {
+        return state.scans.find(s => s.id === state.activeScanId) || null;
+      }
+
+      function renderQueue() {
+        el.queueHeaderTitle.textContent = `Antrean Hasil Scan (${state.scans.length} Lembar)`;
+        const hasScans = state.scans.length > 0;
+        el.btnOpenCorrection.disabled = !hasScans;
+        el.btnDownloadPng.disabled = !hasScans;
+        el.btnDownloadXlsx.disabled = !hasScans;
+
+        if (!hasScans) {
+          el.queueList.innerHTML = `
+            <div style="font-size:12.5px;color:#64748b;padding:8px 2px;">
+              Belum ada lembar jawaban dipindai. Gunakan kamera real-time atau upload foto pada tab 1.
+            </div>`;
+          el.previewCard.style.display = 'none';
+          return;
+        }
+
+        el.previewCard.style.display = 'block';
+        el.queueList.innerHTML = '';
+
+        state.scans.forEach((scan, index) => {
+          const item = document.createElement('div');
+          item.className = 'queue-item' + (scan.id === state.activeScanId ? ' active' : '');
+          const isEdited = Object.keys(scan.manualOverrides).length > 0;
+          const displayTitle = scan.studentName ? scan.studentName : scan.fileName;
+
+          item.innerHTML = `
+            <div class="queue-top">
+              <span>#${index + 1}</span>
+              <span class="queue-status ${isEdited ? 'edited' : ''}">${isEdited ? 'Terkoreksi' : 'Draft'}</span>
+            </div>
+            <div class="queue-file" title="${displayTitle}">${displayTitle}</div>
+            <div class="queue-score">Benar ${scan.stats.benar}/${TOTAL_QUESTIONS} • Nilai ${scan.stats.nilai}</div>
+          `;
+
+          item.addEventListener('click', () => {
+            state.activeScanId = scan.id;
+            renderQueue();
+            renderResultView();
+          });
+
+          el.queueList.appendChild(item);
+        });
+      }
+
+      el.btnClearQueue.addEventListener('click', () => {
+        state.scans = [];
+        state.activeScanId = null;
+        renderQueue();
+      });
+
+      // ============================================================
+      // 8. VISUAL OVERLAY RENDERING & INTERACTIVE CORNER DRAGGING
+      // ============================================================
+      function mapCanonicalToSource(u, v, quad) {
+        // Bilinear interpolation across quad corners (tl, tr, br, bl)
+        const topX = quad.tl.x + (quad.tr.x - quad.tl.x) * u;
+        const topY = quad.tl.y + (quad.tr.y - quad.tl.y) * u;
+        const botX = quad.bl.x + (quad.br.x - quad.bl.x) * u;
+        const botY = quad.bl.y + (quad.br.y - quad.bl.y) * u;
+        return {
+          x: topX + (botX - topX) * v,
+          y: topY + (botY - topY) * v
+        };
+      }
+
+      function drawAnnotatedResult(canvas, scan) {
+        const w = scan.srcCanvas.width;
+        const h = scan.srcCanvas.height;
+        canvas.width = w;
+        canvas.height = h;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(scan.srcCanvas, 0, 0);
+
+        const q = scan.corners;
+
+        // Blue outer quad
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = Math.max(2.5, w * 0.003);
         ctx.beginPath();
-        ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 10, cy + 10);
-        ctx.moveTo(cx + 10, cy - 10); ctx.lineTo(cx - 10, cy + 10);
+        ctx.moveTo(q.tl.x, q.tl.y);
+        ctx.lineTo(q.tr.x, q.tr.y);
+        ctx.lineTo(q.br.x, q.br.y);
+        ctx.lineTo(q.bl.x, q.bl.y);
+        ctx.closePath();
         ctx.stroke();
-      }
-    }
-  }
-  ctx.strokeStyle = "#334155";
-  ctx.strokeRect(x1 + REL_COLS[10] * spanX - 24, y1 + (12 / 19) * spanY, 210, 75);
 
-  const item = processSheetImageLocal({ canvas: off, w, h }, "Simulasi_SAS_SMK_KB.png");
-  state.batch.push(item);
-  document.getElementById("batchSection").style.display = "block";
-  document.getElementById("workspace").style.display = "grid";
-  selectBatchItem(state.batch.length - 1);
-  openModalForCurrent();
-}
+        // Draw option boxes A-E for all 50 questions
+        scan.questions.forEach((item, idx) => {
+          const correctKey = state.answerKey[idx];
+          item.boxes.forEach(box => {
+            const pTL = mapCanonicalToSource(box.cx - box.halfW, box.cy - box.halfH, q);
+            const pBR = mapCanonicalToSource(box.cx + box.halfW, box.cy + box.halfH, q);
+            const bx = Math.min(pTL.x, pBR.x);
+            const by = Math.min(pTL.y, pBR.y);
+            const bw = Math.abs(pBR.x - pTL.x);
+            const bh = Math.abs(pBR.y - pTL.y);
 
-/* ================= ENGINE OMR FULL-SHEET (1200x1000) ================= */
-function getGrayscale(canvas, w, h) {
-  const data = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-  const gray = new Uint8Array(w * h);
-  for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
-    gray[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
-  }
-  return gray;
-}
+            const isDetected = item.detected === box.opt;
+            const isKey = correctKey === box.opt;
 
-function buildIntegralImage(gray, w, h) {
-  const integ = new Uint32Array((w + 1) * (h + 1));
-  const stride = w + 1;
-  for (let y = 0; y < h; y++) {
-    let rowSum = 0;
-    const gOff = y * w;
-    const iCurr = (y + 1) * stride;
-    const iPrev = y * stride;
-    for (let x = 0; x < w; x++) {
-      rowSum += gray[gOff + x];
-      integ[iCurr + x + 1] = integ[iPrev + x + 1] + rowSum;
-    }
-  }
-  return integ;
-}
+            if (isDetected && isKey) {
+              ctx.fillStyle = 'rgba(22, 163, 74, 0.35)';
+              ctx.strokeStyle = '#16a34a';
+              ctx.lineWidth = 2;
+              ctx.fillRect(bx, by, bw, bh);
+              ctx.strokeRect(bx, by, bw, bh);
+            } else if (isDetected && !isKey) {
+              ctx.fillStyle = 'rgba(220, 38, 38, 0.35)';
+              ctx.strokeStyle = '#dc2626';
+              ctx.lineWidth = 2;
+              ctx.fillRect(bx, by, bw, bh);
+              ctx.strokeRect(bx, by, bw, bh);
+            } else if (isKey) {
+              ctx.strokeStyle = '#2563eb';
+              ctx.lineWidth = 1.6;
+              ctx.strokeRect(bx, by, bw, bh);
+            } else {
+              ctx.strokeStyle = 'rgba(220, 38, 38, 0.42)';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(bx, by, bw, bh);
+            }
+          });
+        });
 
-function adaptiveThreshold(gray, w, h, radius = 18, t = 0.13) {
-  const integ = buildIntegralImage(gray, w, h);
-  const stride = w + 1;
-  const bin = new Uint8Array(w * h);
-  const factor = 1.0 - t;
-  for (let y = 0; y < h; y++) {
-    const y1 = Math.max(0, y - radius);
-    const y2 = Math.min(h - 1, y + radius);
-    const r1 = y1 * stride;
-    const r2 = (y2 + 1) * stride;
-    const gOff = y * w;
-    for (let x = 0; x < w; x++) {
-      const x1 = Math.max(0, x - radius);
-      const x2 = Math.min(w - 1, x + radius);
-      const count = (x2 - x1 + 1) * (y2 - y1 + 1);
-      const sum = integ[r2 + x2 + 1] - integ[r2 + x1] - integ[r1 + x2 + 1] + integ[r1 + x1];
-      bin[gOff + x] = (gray[gOff + x] * count < sum * factor) ? 1 : 0;
-    }
-  }
-  return bin;
-}
+        // Draw 4 draggable corner handles (TL, TR, BR, BL)
+        const handleRadius = Math.max(13, Math.round(w * 0.018));
+        const handles = [
+          ['TL', q.tl],
+          ['TR', q.tr],
+          ['BR', q.br],
+          ['BL', q.bl]
+        ];
 
-function autoLocateFullSheetCorners(bin, w, h) {
-  let pL = Math.floor(w * 0.03), pR = Math.floor(w * 0.97);
-  let pT = Math.floor(h * 0.02), pB = Math.floor(h * 0.98);
-  const midY1 = Math.floor(h * 0.25), midY2 = Math.floor(h * 0.75);
-  for (let x = pL; x < w * 0.22; x++) {
-    let dark = 0;
-    for (let y = midY1; y < midY2; y += 3) if (bin[y * w + x]) dark++;
-    if (dark / ((midY2 - midY1) / 3) < 0.32) { pL = x; break; }
-  }
-  for (let x = pR; x > w * 0.78; x--) {
-    let dark = 0;
-    for (let y = midY1; y < midY2; y += 3) if (bin[y * w + x]) dark++;
-    if (dark / ((midY2 - midY1) / 3) < 0.32) { pR = x; break; }
-  }
-  const pw = Math.max(100, pR - pL);
-  const ph = Math.max(100, pB - pT);
+        handles.forEach(([label, pt]) => {
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, handleRadius, 0, Math.PI * 2);
+          ctx.fill();
 
-  // 20-Row Comb Filter (Kolom 1 & 2 agar terhindar dari kotak SELAMAT MENGERJAKAN)
-  const rowProf = new Float32Array(h);
-  const xScan1 = Math.max(0, Math.floor(pL + pw * 0.13));
-  const xScan2 = Math.min(w - 1, Math.floor(pL + pw * 0.66));
-  for (let y = Math.floor(pT + ph * 0.25); y <= Math.floor(pT + ph * 0.93); y++) {
-    let s = 0;
-    const off = y * w;
-    for (let x = xScan1; x <= xScan2; x++) s += bin[off + x];
-    rowProf[y] = s;
-  }
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
 
-  let bestY1 = pT + ph * 0.301, bestY2 = pT + ph * 0.8805, bestYScore = -1;
-  const y1Min = Math.floor(pT + ph * 0.26), y1Max = Math.floor(pT + ph * 0.35);
-  const y2Min = Math.floor(pT + ph * 0.83), y2Max = Math.floor(pT + ph * 0.92);
-  for (let y1 = y1Min; y1 <= y1Max; y1 += 2) {
-    for (let y2 = y2Min; y2 <= y2Max; y2 += 2) {
-      const span = y2 - y1;
-      if (span < ph * 0.50 || span > ph * 0.64) continue;
-      let score = 0;
-      for (let r = 0; r < 20; r++) {
-        const yc = Math.round(y1 + (r / 19) * span);
-        score += (rowProf[yc - 1] || 0) + (rowProf[yc] || 0) * 1.4 + (rowProf[yc + 1] || 0);
-        if (r < 19) {
-          const ym = Math.round(y1 + ((r + 0.5) / 19) * span);
-          score -= (rowProf[ym] || 0) * 0.9;
-        }
-      }
-      if (score > bestYScore) { bestYScore = score; bestY1 = y1; bestY2 = y2; }
-    }
-  }
-
-  // Kemiringan kiri vs kanan
-  let bestTilt = 0, bestTiltScore = -1;
-  const xFull2 = Math.min(w - 1, Math.floor(pL + pw * 0.95));
-  const midX = Math.floor((xScan1 + xFull2) / 2);
-  for (let tilt = -20; tilt <= 20; tilt += 2) {
-    let sc = 0;
-    for (let r = 0; r < 20; r++) {
-      const ycBase = bestY1 + (r / 19) * (bestY2 - bestY1);
-      const yL = Math.round(ycBase - tilt * 0.5);
-      const yR = Math.round(ycBase + tilt * 0.5);
-      if (yL >= 1 && yL < h - 1) {
-        for (let x = xScan1; x < midX; x += 2) sc += bin[yL * w + x];
-      }
-      if (yR >= 1 && yR < h - 1 && r < 10) {
-        for (let x = midX; x <= xFull2; x += 2) sc += bin[yR * w + x];
-      }
-    }
-    if (sc > bestTiltScore) { bestTiltScore = sc; bestTilt = tilt; }
-  }
-
-  // Right-to-Left E-Anchored 15-Column Comb (baris 1-10)
-  const colProf = new Float32Array(w);
-  const yTop10 = Math.max(0, Math.floor(bestY1 - 10));
-  const yBot10 = Math.min(h - 1, Math.floor(bestY1 + (bestY2 - bestY1) * 0.50));
-  for (let x = Math.floor(pL + pw * 0.11); x <= Math.floor(pL + pw * 0.97); x++) {
-    let s = 0;
-    for (let y = yTop10; y <= yBot10; y++) s += bin[y * w + x];
-    colProf[x] = s;
-  }
-
-  let bestX1 = pL + pw * 0.145, bestX2 = pL + pw * 0.925, bestXScore = -1;
-  const x1Min = Math.floor(pL + pw * 0.11), x1Max = Math.floor(pL + pw * 0.20);
-  const x2Min = Math.floor(pL + pw * 0.87), x2Max = Math.floor(pL + pw * 0.96);
-  for (let x1 = x1Min; x1 <= x1Max; x1 += 2) {
-    for (let x2 = x2Min; x2 <= x2Max; x2 += 2) {
-      const span = x2 - x1;
-      if (span < pw * 0.70 || span > pw * 0.85) continue;
-      let score = 0;
-      for (let c = 0; c < 15; c++) {
-        const xc = Math.round(x1 + REL_COLS[c] * span);
-        score += (colProf[xc - 1] || 0) + (colProf[xc] || 0) * 1.4 + (colProf[xc + 1] || 0);
-        if (c % 5 < 4) {
-          const xm = Math.round(x1 + ((REL_COLS[c] + REL_COLS[c + 1]) * 0.5) * span);
-          score -= (colProf[xm] || 0) * 0.85;
-        }
-      }
-      // Zona penjaga kosong di sebelah kanan E (#41-50) agar tidak melompat ke angka soal
-      const guardRight = Math.min(w - 1, x2 + 16);
-      score -= (colProf[guardRight] || 0) * 1.3;
-      if (score > bestXScore) { bestXScore = score; bestX1 = x1; bestX2 = x2; }
-    }
-  }
-
-  return [
-    { x: bestX1 / w, y: (bestY1 - bestTilt * 0.5) / h },
-    { x: bestX2 / w, y: (bestY1 + bestTilt * 0.5) / h },
-    { x: bestX2 / w, y: (bestY2 + bestTilt * 0.5) / h },
-    { x: bestX1 / w, y: (bestY2 - bestTilt * 0.5) / h }
-  ];
-}
-
-function warpCanonicalBinary(bin, w, h, corners) {
-  const CW = 1200, CH = 1000, pad = 32;
-  const out = new Uint8Array(CW * CH);
-  const [tl, tr, br, bl] = corners.map(c => ({ x: c.x * w, y: c.y * h }));
-  for (let cy = 0; cy < CH; cy++) {
-    const v = (cy - pad) / (CH - 2 * pad);
-    const lx = tl.x + (bl.x - tl.x) * v;
-    const ly = tl.y + (bl.y - tl.y) * v;
-    const rx = tr.x + (br.x - tr.x) * v;
-    const ry = tr.y + (br.y - tr.y) * v;
-    const rowOff = cy * CW;
-    for (let cx = 0; cx < CW; cx++) {
-      const u = (cx - pad) / (CW - 2 * pad);
-      const sx = Math.round(lx + (rx - lx) * u);
-      const sy = Math.round(ly + (ry - ly) * u);
-      if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
-        out[rowOff + cx] = bin[sy * w + sx];
-      }
-    }
-  }
-  return out;
-}
-
-function analyzeCanonicalCells(cBin, sensitivity, blankMask) {
-  const CW = 1200, CH = 1000, pad = 32;
-  const innerW = CW - 2 * pad;
-  const innerH = CH - 2 * pad;
-
-  const nomX = REL_COLS.map((u, idx) => pad + u * innerW + (state.aiModel.dxBias[Math.floor(idx / 5)] || 0));
-  const nomY = Array.from({ length: 20 }, (_, r) => pad + (r / 19) * innerH);
-
-  // Snap X (Kolom 3 hanya baris 0..9)
-  const snapX = nomX.map((nx, cIdx) => {
-    const maxRow = cIdx >= 10 ? 10 : 20;
-    let bestX = nx, bestSum = -1;
-    for (let dx = -16; dx <= 16; dx++) {
-      const x = Math.round(nx + dx);
-      if (x < 10 || x >= CW - 10) continue;
-      let s = 0;
-      for (let r = 0; r < maxRow; r++) {
-        const y0 = Math.round(nomY[r]);
-        for (let dy = -8; dy <= 8; dy++) {
-          const yy = y0 + dy;
-          if (yy >= 0 && yy < CH) {
-            s += cBin[yy * CW + x - 1] + cBin[yy * CW + x] * 1.5 + cBin[yy * CW + x + 1];
-          }
-        }
-      }
-      if (s > bestSum) { bestSum = s; bestX = nx + dx; }
-    }
-    return bestX;
-  });
-
-  // Snap Y (Baris 10..19 hanya kolom 0..9)
-  const snapY = nomY.map((ny, rIdx) => {
-    const maxCol = rIdx >= 10 ? 10 : 15;
-    let bestY = ny, bestSum = -1;
-    for (let dy = -14; dy <= 14; dy++) {
-      const y = Math.round(ny + dy);
-      if (y < 10 || y >= CH - 10) continue;
-      let s = 0;
-      for (let c = 0; c < maxCol; c++) {
-        const x0 = Math.round(snapX[c]);
-        for (let dx = -8; dx <= 8; dx++) {
-          const xx = x0 + dx;
-          if (xx >= 0 && xx < CW) {
-            s += cBin[(y - 1) * CW + xx] + cBin[y * CW + xx] * 1.5 + cBin[(y + 1) * CW + xx];
-          }
-        }
-      }
-      if (s > bestSum) { bestSum = s; bestY = ny + dy; }
-    }
-    return bestY;
-  });
-
-  const answers = Array(50).fill("");
-  const details = [];
-  const rawInkArray = new Float32Array(250);
-
-  for (let q = 0; q < 50; q++) {
-    const colGrp = Math.floor(q / 20);
-    const rowIdx = q % 20;
-    const cy = Math.round(snapY[rowIdx] + (state.aiModel.dyBias[colGrp] || 0));
-    const colSens = sensitivity * (state.aiModel.sensBoost[colGrp] || 1.0);
-    const baseThresh = 50 / colSens;
-
-    const optMetrics = [];
-    for (let o = 0; o < 5; o++) {
-      const opt = OPTS[o];
-      const cIdx = colGrp * 5 + o;
-      const cx0 = Math.round(snapX[cIdx]);
-
-      let cx = cx0, bestLocal = -1;
-      for (let mx = -4; mx <= 4; mx++) {
-        let s = 0;
-        for (let dy = -8; dy <= 8; dy++) {
-          const yy = cy + dy;
-          if (yy >= 0 && yy < CH) s += cBin[yy * CW + cx0 + mx];
-        }
-        if (s > bestLocal) { bestLocal = s; cx = cx0 + mx; }
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.max(10, Math.round(handleRadius * 0.78))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, pt.x, pt.y);
+        });
       }
 
-      let innerInk = 0, outerDiagInk = 0, cardinalInk = 0, fullBox = 0;
-      let armNW = 0, armNE = 0, armSW = 0, armSE = 0;
+      function renderResultView() {
+        const scan = getActiveScan();
+        if (!scan) return;
 
-      for (let dy = -19; dy <= 19; dy++) {
-        const yy = cy + dy;
-        if (yy < 0 || yy >= CH) continue;
-        const rOff = yy * CW;
-        const ady = Math.abs(dy);
-        for (let dx = -20; dx <= 20; dx++) {
-          const xx = cx + dx;
-          if (xx < 0 || xx >= CW) continue;
-          if (!cBin[rOff + xx]) continue;
-          const adx = Math.abs(dx);
+        drawAnnotatedResult(el.resultCanvas, scan);
+        el.statBenar.textContent = scan.stats.benar;
+        el.statSalah.textContent = scan.stats.salah;
+        el.statNilai.textContent = scan.stats.nilai;
+        el.statKosong.textContent = scan.stats.kosongGanda;
 
-          if (adx <= 15 && ady <= 16) fullBox++;
-          if (adx <= 11 && ady <= 13) innerInk++;
+        el.aiFeedbackBanner.textContent = scan.feedbackNote ||
+          `Terdeteksi ${scan.stats.benar} benar, ${scan.stats.salah} salah (${scan.stats.kosongGanda} kosong/ganda).`;
+      }
 
-          if (adx >= 5 && ady >= 5 && Math.abs(adx - ady) <= 8) {
-            outerDiagInk++;
-            if (dx < 0 && dy < 0) armNW++;
-            else if (dx > 0 && dy < 0) armNE++;
-            else if (dx < 0 && dy > 0) armSW++;
-            else if (dx > 0 && dy > 0) armSE++;
-          } else if ((adx <= 4 && ady >= 12) || (ady <= 4 && adx >= 12)) {
-            cardinalInk++;
+      // Pointer drag handlers on resultCanvas to adjust corners if needed
+      function getCanvasPointerPos(evt) {
+        const rect = el.resultCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * el.resultCanvas.width,
+          y: ((clientY - rect.top) / rect.height) * el.resultCanvas.height
+        };
+      }
+
+      function onPointerDown(evt) {
+        const scan = getActiveScan();
+        if (!scan) return;
+        const pos = getCanvasPointerPos(evt);
+        const hitRadius = Math.max(28, el.resultCanvas.width * 0.045);
+
+        for (const key of ['tl', 'tr', 'br', 'bl']) {
+          const pt = scan.corners[key];
+          if (Math.hypot(pos.x - pt.x, pos.y - pt.y) <= hitRadius) {
+            state.draggingCorner = key;
+            evt.preventDefault();
+            return;
           }
         }
       }
 
-      const cellFlatIdx = q * 5 + o;
-      rawInkArray[cellFlatIdx] = innerInk;
-      const blankSub = blankMask ? blankMask[cellFlatIdx] * 0.72 : 0;
-      const adjInner = Math.max(0, (innerInk - blankSub) / LETTER_WEIGHT_BIAS[opt]);
+      function onPointerMove(evt) {
+        if (!state.draggingCorner) return;
+        const scan = getActiveScan();
+        if (!scan) return;
+        evt.preventDefault();
+        const pos = getCanvasPointerPos(evt);
+        scan.corners[state.draggingCorner] = {
+          x: Math.max(0, Math.min(scan.srcCanvas.width, pos.x)),
+          y: Math.max(0, Math.min(scan.srcCanvas.height, pos.y))
+        };
+        drawAnnotatedResult(el.resultCanvas, scan);
+      }
 
-      optMetrics.push({
-        opt, cx, cy,
-        rawInner: innerInk,
-        adjInner,
-        outerDiagInk,
-        cardinalInk,
-        fullBox,
-        armNW, armNE, armSW, armSE
+      function onPointerUp() {
+        if (!state.draggingCorner) return;
+        state.draggingCorner = null;
+        const scan = getActiveScan();
+        if (!scan) return;
+        regradeScan(scan);
+        renderQueue();
+        renderResultView();
+      }
+
+      el.resultCanvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      el.resultCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      // ============================================================
+      // 9. POP-UP KOREKSI & KALIBRASI SENSITIVITAS KOLOM
+      // ============================================================
+      function openCorrectionModal() {
+        const scan = getActiveScan();
+        if (!scan) return;
+
+        const idx = state.scans.indexOf(scan);
+        el.modalFileLabel.textContent = `#${idx + 1} • ${scan.fileName}`;
+        el.editStudentName.value = scan.studentName;
+        el.editStudentNo.value = scan.studentNo;
+        el.editStudentClass.value = scan.studentClass || state.metaKelas;
+
+        renderCorrectionRows(scan);
+        el.correctionModal.classList.add('open');
+      }
+
+      function renderCorrectionRows(scan) {
+        const frag = document.createDocumentFragment();
+        scan.questions.forEach((q, idx) => {
+          const key = state.answerKey[idx];
+          const isBlank = !q.detected;
+          const isRight = !isBlank && q.detected === key;
+
+          const row = document.createElement('div');
+          row.className = 'corr-row ' + (isBlank ? 'blank' : (isRight ? 'ok' : 'wrong'));
+
+          const info = document.createElement('div');
+          info.className = 'corr-info';
+          info.innerHTML = `
+            No. ${q.no} (${q.detected || q.flag})
+            <span class="corr-sub">Kunci: ${key || '-'} • Kolom ${q.col + 1}</span>
+          `;
+          row.appendChild(info);
+
+          const btns = document.createElement('div');
+          btns.className = 'corr-btns';
+
+          [...OPTIONS, 'Kosong'].forEach(choice => {
+            const val = choice === 'Kosong' ? null : choice;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'corr-btn' +
+              (q.detected === val ? ' active' : '') +
+              (val && val === key ? ' is-key' : '');
+            b.textContent = choice === 'Kosong' ? '—' : choice;
+
+            b.addEventListener('click', () => {
+              scan.manualOverrides[q.no] = val;
+              q.detected = val;
+              q.flag = val ? 'MANUAL' : 'KOSONG';
+
+              // Adaptive column sensitivity feedback
+              if (val) {
+                state.colSensitivity[q.col] = Math.min(1.25, +(state.colSensitivity[q.col] + 0.03).toFixed(2));
+              } else {
+                state.colSensitivity[q.col] = Math.max(0.75, +(state.colSensitivity[q.col] - 0.03).toFixed(2));
+              }
+              saveConfig();
+
+              scan.feedbackNote = `No. ${q.no} diubah ke [${val || 'KOSONG'}] (Kunci: ${key || '-'}) — AI sensitivitas Kolom ${q.col + 1} diperbarui.`;
+              recalculateStatsOnly(scan);
+              renderCorrectionRows(scan);
+              renderQueue();
+              renderResultView();
+            });
+
+            btns.appendChild(b);
+          });
+
+          row.appendChild(btns);
+          frag.appendChild(row);
+        });
+
+        el.correctionList.innerHTML = '';
+        el.correctionList.appendChild(frag);
+      }
+
+      el.btnOpenCorrection.addEventListener('click', openCorrectionModal);
+      el.btnCloseModal.addEventListener('click', () => {
+        const scan = getActiveScan();
+        if (scan) {
+          scan.studentName = el.editStudentName.value.trim();
+          scan.studentNo = el.editStudentNo.value.trim();
+          scan.studentClass = el.editStudentClass.value.trim();
+          renderQueue();
+        }
+        el.correctionModal.classList.remove('open');
       });
-    }
 
-    const sortedAdj = [...optMetrics].map(m => m.adjInner).sort((a, b) => a - b);
-    const sortedOuter = [...optMetrics].map(m => m.outerDiagInk).sort((a, b) => a - b);
-    const baseAdj = sortedAdj[1];
-    const baseOuter = sortedOuter[1];
-
-    const candidates = [];
-    const ralatOpts = [];
-
-    optMetrics.forEach(m => {
-      if (m.rawInner < 14) return; // Tipe-X whiteout
-      const exInner = Math.max(0, m.adjInner - baseAdj);
-      const exOuter = Math.max(0, m.outerDiagInk - baseOuter);
-
-      if (m.fullBox > 435 || (m.cardinalInk > 34 && exInner > 110)) {
-        ralatOpts.push(m.opt);
-        return;
-      }
-
-      const diagMain = Math.min(m.armNW, m.armSE) + 0.45 * Math.max(m.armNW, m.armSE);
-      const diagAnti = Math.min(m.armNE, m.armSW) + 0.45 * Math.max(m.armNE, m.armSW);
-      const bestDiag = Math.max(diagMain, diagAnti);
-      const markScore = exInner * 1.05 + exOuter * 1.45;
-
-      if (markScore >= baseThresh && (bestDiag >= 3.6 || exOuter >= 15)) {
-        const type = (diagMain >= 3.2 && diagAnti >= 3.2) ? "X" : (diagMain >= diagAnti ? "\\" : "/");
-        candidates.push({ opt: m.opt, score: markScore, type });
-      }
-    });
-
-    candidates.sort((a, b) => b.score - a.score);
-    let chosen = "", status = "KOSONG", markType = "";
-
-    if (candidates.length === 1) {
-      chosen = candidates[0].opt;
-      status = "VALID";
-      markType = candidates[0].type;
-    } else if (candidates.length >= 2) {
-      if (candidates[0].score > candidates[1].score * 1.70 && candidates[1].score < baseThresh * 1.28) {
-        chosen = candidates[0].opt;
-        status = "VALID";
-        markType = candidates[0].type;
-      } else {
-        status = "GANDA";
-      }
-    }
-
-    answers[q] = chosen;
-    const numCx = optMetrics[0].cx - 46;
-    details.push({
-      q: q + 1,
-      numPos: { cx: numCx, cy },
-      chosen,
-      status,
-      markType,
-      ralatOpts,
-      points: optMetrics.map(m => ({ opt: m.opt, cx: m.cx, cy: m.cy }))
-    });
-  }
-
-  return { answers, details, rawInkArray };
-}
-
-function gradeAnswers(answers) {
-  let benar = 0, salah = 0, warn = 0;
-  const maxKey = state.keys.filter(k => OPTS.includes(k)).length || 50;
-  for (let i = 0; i < 50; i++) {
-    const k = state.keys[i];
-    const a = answers[i];
-    if (!a) warn++;
-    if (k && a === k) benar++;
-    else salah++;
-  }
-  const nilai = Math.round((benar / maxKey) * state.scale * 10) / 10;
-  return { benar, salah, nilai, warn };
-}
-
-function processSheetImageLocal(imgData, fileName) {
-  const gray = getGrayscale(imgData.canvas, imgData.w, imgData.h);
-  const bin = adaptiveThreshold(gray, imgData.w, imgData.h, 18, 0.13);
-  const corners = autoLocateFullSheetCorners(bin, imgData.w, imgData.h);
-  const cBin = warpCanonicalBinary(bin, imgData.w, imgData.h, corners);
-  const det = analyzeCanonicalCells(cBin, state.sensitivity, state.blankMask);
-  const grade = gradeAnswers(det.answers);
-  return {
-    id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    fileName,
-    canvas: imgData.canvas,
-    w: imgData.w,
-    h: imgData.h,
-    bin,
-    corners,
-    answers: det.answers,
-    details: det.details,
-    manualFlags: Array(50).fill(false),
-    grade,
-    recapId: null
-  };
-}
-
-function reDetectCurrent(reAutoCorners) {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  if (reAutoCorners) item.corners = autoLocateFullSheetCorners(item.bin, item.w, item.h);
-  const cBin = warpCanonicalBinary(item.bin, item.w, item.h, item.corners);
-  const det = analyzeCanonicalCells(cBin, state.sensitivity, state.blankMask);
-  for (let i = 0; i < 50; i++) {
-    if (!item.manualFlags[i]) {
-      item.answers[i] = det.answers[i];
-      item.details[i] = det.details[i];
-    } else {
-      item.details[i].points = det.details[i].points;
-      item.details[i].numPos = det.details[i].numPos;
-    }
-  }
-  item.grade = gradeAnswers(item.answers);
-  syncItemToRecap(item);
-  updateWorkspaceUI();
-  renderBatchList();
-}
-
-function resetManualEdits() {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  item.manualFlags = Array(50).fill(false);
-  reDetectCurrent(false);
-  document.getElementById("tapFeedback").textContent = "Koreksi manual direset ke deteksi otomatis.";
-}
-
-function regradeAllBatch() {
-  state.batch.forEach(item => {
-    item.grade = gradeAnswers(item.answers);
-    syncItemToRecap(item);
-  });
-  updateWorkspaceUI();
-  renderBatchList();
-}
-
-function syncItemToRecap(item) {
-  if (!item.recapId) return;
-  const r = state.recap.find(x => x.id === item.recapId);
-  if (r) {
-    r.benar = item.grade.benar;
-    r.salah = item.grade.salah;
-    r.nilai = item.grade.nilai;
-    r.warn = item.grade.warn;
-    r.answers = [...item.answers];
-    saveConfig();
-    renderRecapTable();
-  }
-}
-
-/* ================= LIVE KAMERA REALTIME ================= */
-async function startLiveCamera() {
-  const video = document.getElementById("liveVideo");
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: false
-    });
-    liveState.stream = stream;
-    video.srcObject = stream;
-    await video.play();
-    liveState.running = true;
-    liveState.stableCount = 0;
-    liveState.prevFrame = null;
-
-    document.getElementById("btnStartLive").style.display = "none";
-    document.getElementById("btnStopLive").style.display = "inline-flex";
-    document.getElementById("btnSnapLive").style.display = "inline-flex";
-
-    const track = stream.getVideoTracks()[0];
-    const caps = track.getCapabilities ? track.getCapabilities() : {};
-    if (caps.torch) document.getElementById("btnTorch").style.display = "inline-flex";
-
-    liveLoop();
-  } catch (err) {
-    alert("Gagal mengakses kamera. Pastikan situs dibuka lewat HTTPS (Vercel / GitHub Pages) dan izin kamera aktif.\nDetail: " + err.message);
-  }
-}
-
-function stopLiveCamera() {
-  liveState.running = false;
-  if (liveState.rafId) cancelAnimationFrame(liveState.rafId);
-  if (liveState.stream) {
-    liveState.stream.getTracks().forEach(t => t.stop());
-    liveState.stream = null;
-  }
-  document.getElementById("btnStartLive").style.display = "inline-flex";
-  document.getElementById("btnStopLive").style.display = "none";
-  document.getElementById("btnSnapLive").style.display = "none";
-  document.getElementById("btnTorch").style.display = "none";
-}
-
-async function toggleTorch() {
-  if (!liveState.stream) return;
-  const track = liveState.stream.getVideoTracks()[0];
-  liveState.torchOn = !liveState.torchOn;
-  try {
-    await track.applyConstraints({ advanced: [{ torch: liveState.torchOn }] });
-    document.getElementById("btnTorch").textContent = liveState.torchOn ? "Flash: Nyala" : "Flash: Mati";
-  } catch (e) {}
-}
-
-function liveLoop(now = 0) {
-  if (!liveState.running) return;
-  liveState.rafId = requestAnimationFrame(liveLoop);
-  if (now - liveState.lastTick < 150) return; // ~6-7 inference FPS agar HP tetap dingin
-  liveState.lastTick = now;
-
-  const video = document.getElementById("liveVideo");
-  if (!video.videoWidth || !video.videoHeight) return;
-
-  const t0 = performance.now();
-  const maxDim = 960;
-  const scale = maxDim / Math.max(video.videoWidth, video.videoHeight);
-  const w = Math.round(video.videoWidth * scale);
-  const h = Math.round(video.videoHeight * scale);
-
-  liveState.offCanvas.width = w;
-  liveState.offCanvas.height = h;
-  liveState.offCtx.drawImage(video, 0, 0, w, h);
-
-  const gray = getGrayscale(liveState.offCanvas, w, h);
-
-  // Laplacian sharpness check
-  let lapSum = 0, lapCount = 0;
-  for (let y = Math.floor(h * 0.25); y < Math.floor(h * 0.75); y += 4) {
-    const rOff = y * w;
-    for (let x = Math.floor(w * 0.15); x < Math.floor(w * 0.85); x += 4) {
-      const lap = Math.abs(4 * gray[rOff + x] - gray[rOff + x - 1] - gray[rOff + x + 1] - gray[rOff - w + x] - gray[rOff + w + x]);
-      lapSum += lap;
-      lapCount++;
-    }
-  }
-  const sharpness = lapSum / Math.max(1, lapCount);
-
-  // Motion check
-  let diffSum = 0;
-  if (liveState.prevFrame && liveState.prevFrame.length === gray.length) {
-    for (let i = 0; i < gray.length; i += 16) {
-      diffSum += Math.abs(gray[i] - liveState.prevFrame[i]);
-    }
-  }
-  const motion = diffSum / Math.max(1, gray.length / 16);
-  liveState.prevFrame = gray;
-
-  const isSharp = sharpness > 8.5;
-  const isStill = motion < 9.0;
-
-  document.getElementById("hudFocus").textContent = isSharp ? "Fokus: Tajam" : "Fokus: Buram";
-  document.getElementById("hudMotion").textContent = isStill ? "Gerakan: Stabil" : "Gerakan: Goyah";
-
-  const ov = document.getElementById("liveOverlay");
-  ov.width = w; ov.height = h;
-  const octx = ov.getContext("2d");
-  octx.clearRect(0, 0, w, h);
-
-  if (!isSharp || !isStill) {
-    liveState.stableCount = 0;
-    document.getElementById("liveStabilityBar").style.width = "0%";
-    document.getElementById("hudFps").textContent = `${Math.round(performance.now() - t0)} ms`;
-    return;
-  }
-
-  const bin = adaptiveThreshold(gray, w, h, 14, 0.13);
-  const corners = autoLocateFullSheetCorners(bin, w, h);
-  const cBin = warpCanonicalBinary(bin, w, h, corners);
-  const det = analyzeCanonicalCells(cBin, state.sensitivity, state.blankMask);
-  const grade = gradeAnswers(det.answers);
-
-  // Gambar kotak hijau/merah langsung di atas video
-  drawBoxOverlayOnContext(octx, w, h, corners, det.answers, det.details, true);
-
-  const sig = det.answers.join("");
-  const answeredCount = det.answers.filter(Boolean).length;
-  if (answeredCount >= 25 && sig === liveState.lastSig) {
-    liveState.stableCount++;
-  } else {
-    liveState.stableCount = 1;
-    liveState.lastSig = sig;
-  }
-
-  const pct = Math.min(100, liveState.stableCount * 25);
-  document.getElementById("liveStabilityBar").style.width = pct + "%";
-  document.getElementById("hudScore").textContent = `Nilai Live: ${grade.nilai} (${grade.benar}/50)`;
-  document.getElementById("hudFps").textContent = `${Math.round(performance.now() - t0)} ms`;
-
-  if (liveState.stableCount >= 4) {
-    liveState.stableCount = 0;
-    captureLiveFrameNow();
-  }
-}
-
-async function captureLiveFrameNow() {
-  const video = document.getElementById("liveVideo");
-  if (!video.videoWidth) return;
-  const w = video.videoWidth, h = video.videoHeight;
-  const cap = document.createElement("canvas");
-  cap.width = w; cap.height = h;
-  cap.getContext("2d").drawImage(video, 0, 0, w, h);
-
-  const fileName = `Kamera_${new Date().toTimeString().slice(0, 8).replace(/:/g, "")}.jpg`;
-  let item = null;
-
-  if (state.backendOnline && state.backendUrl) {
-    const blob = await new Promise(r => cap.toBlob(r, "image/jpeg", 0.88));
-    if (blob) {
-      try {
-        item = await processWithBackend(new File([blob], fileName, { type: "image/jpeg" }), { canvas: cap, w, h });
-      } catch (e) {}
-    }
-  }
-  if (!item) {
-    item = processSheetImageLocal({ canvas: cap, w, h }, fileName);
-  }
-
-  state.batch.push(item);
-  state.aiModel.samplesTrained++;
-  updateLearnBadge();
-
-  const continuous = document.getElementById("chkContinuous").checked;
-  if (continuous) {
-    const id = "rec_" + Date.now();
-    item.recapId = id;
-    state.recap.push({
-      id,
-      order: `Scan #${state.recap.length + 1}`,
-      note: fileName.replace(/\.jpg$/, ""),
-      benar: item.grade.benar,
-      salah: item.grade.salah,
-      nilai: item.grade.nilai,
-      warn: item.grade.warn,
-      answers: [...item.answers]
-    });
-    saveConfig();
-    renderRecapTable();
-    renderBatchList();
-    document.getElementById("hudScore").textContent = `TERSIMPAN! Nilai: ${item.grade.nilai}`;
-  } else {
-    stopLiveCamera();
-    switchTab("scan");
-    document.getElementById("batchSection").style.display = "block";
-    document.getElementById("workspace").style.display = "grid";
-    selectBatchItem(state.batch.length - 1);
-    openModalForCurrent();
-  }
-}
-
-/* ================= VISUAL OVERLAY KOTAK PER NOMOR & OPSI ================= */
-function drawBoxOverlayOnContext(ctx, w, h, corners, answers, details, isLive = false) {
-  const [tl, tr, br, bl] = corners.map(c => ({ x: c.x * w, y: c.y * h }));
-  const CW = 1200, CH = 1000, pad = 32;
-
-  function mapCanonical(cx, cy) {
-    const u = (cx - pad) / (CW - 2 * pad);
-    const v = (cy - pad) / (CH - 2 * pad);
-    const lx = tl.x + (bl.x - tl.x) * v;
-    const ly = tl.y + (bl.y - tl.y) * v;
-    const rx = tr.x + (br.x - tr.x) * v;
-    const ry = tr.y + (br.y - tr.y) * v;
-    return { x: lx + (rx - lx) * u, y: ly + (ry - ly) * u };
-  }
-
-  // Bingkai 1 lembar penuh
-  ctx.strokeStyle = isLive ? "rgba(56, 189, 248, 0.85)" : "rgba(37, 99, 235, 0.45)";
-  ctx.lineWidth = Math.max(1.5, w * 0.002);
-  ctx.beginPath();
-  ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y);
-  ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
-  ctx.closePath();
-  ctx.stroke();
-
-  const boxW = Math.max(14, w * 0.023);
-  const boxH = Math.max(13, h * 0.017);
-  const numBoxW = Math.max(18, w * 0.028);
-
-  details.forEach((d, idx) => {
-    const k = state.keys[idx];
-    const ans = answers[idx];
-    const isRowCorrect = k && ans === k;
-
-    // Kotak nomor soal (Hijau jika benar, Merah jika salah/kosong)
-    const np = mapCanonical(d.numPos.cx, d.numPos.cy);
-    ctx.strokeStyle = isRowCorrect ? "#16a34a" : "#dc2626";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(np.x - numBoxW * 0.5, np.y - boxH * 0.5, numBoxW, boxH);
-
-    // Kotak masing-masing opsi [A-E]
-    d.points.forEach(pt => {
-      const p = mapCanonical(pt.cx, pt.cy);
-      const isPicked = ans === pt.opt;
-      if (isPicked) {
-        ctx.strokeStyle = isRowCorrect ? "#16a34a" : "#dc2626";
-        ctx.fillStyle = isRowCorrect ? "rgba(22, 163, 74, 0.28)" : "rgba(220, 38, 38, 0.28)";
-        ctx.lineWidth = 2.4;
-        ctx.fillRect(p.x - boxW * 0.5, p.y - boxH * 0.5, boxW, boxH);
-        ctx.strokeRect(p.x - boxW * 0.5, p.y - boxH * 0.5, boxW, boxH);
-      } else if (!isLive) {
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(p.x - boxW * 0.5, p.y - boxH * 0.5, boxW, boxH);
-      }
-    });
-  });
-}
-
-function getOutsideHandlePositions(corners, w, h) {
-  const cx = (corners[0].x + corners[1].x + corners[2].x + corners[3].x) * 0.25 * w;
-  const cy = (corners[0].y + corners[1].y + corners[2].y + corners[3].y) * 0.25 * h;
-  const offset = Math.max(30, w * 0.042);
-  return corners.map(c => {
-    const px = c.x * w, py = c.y * h;
-    const vx = px - cx, vy = py - cy;
-    const len = Math.hypot(vx, vy) || 1;
-    return {
-      anchorX: px,
-      anchorY: py,
-      hx: Math.max(18, Math.min(w - 18, px + (vx / len) * offset)),
-      hy: Math.max(18, Math.min(h - 18, py + (vy / len) * offset))
-    };
-  });
-}
-
-function drawOverlayCanvas(item) {
-  const cvs = document.getElementById("scanCanvas");
-  cvs.width = item.w;
-  cvs.height = item.h;
-  const ctx = cvs.getContext("2d");
-  ctx.drawImage(item.canvas, 0, 0);
-
-  drawBoxOverlayOnContext(ctx, item.w, item.h, item.corners, item.answers, item.details, false);
-
-  if (!state.cornersLocked || state.pick4Step >= 0) {
-    const handles = getOutsideHandlePositions(item.corners, item.w, item.h);
-    const labels = ["TL", "TR", "BR", "BL"];
-    const hRad = Math.max(14, item.w * 0.02);
-    handles.forEach((hd, i) => {
-      ctx.strokeStyle = "#2563eb";
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(hd.anchorX, hd.anchorY);
-      ctx.lineTo(hd.hx, hd.hy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = "#2563eb";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(hd.hx, hd.hy, hRad, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `bold ${Math.round(hRad * 0.85)}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(labels[i], hd.hx, hd.hy);
-    });
-  }
-}
-
-function renderBatchList() {
-  document.getElementById("batchCount").textContent = state.batch.length;
-  const list = document.getElementById("batchList");
-  list.innerHTML = "";
-  state.batch.forEach((item, idx) => {
-    const div = document.createElement("div");
-    div.className = "batch-item" + (idx === state.activeIdx ? " active" : "");
-    div.onclick = () => selectBatchItem(idx);
-    div.innerHTML = `
-      <div class="batch-item-top">
-        <span>#${idx + 1}</span>
-        <span>${item.recapId ? "✓ Tersimpan" : "Draft"}</span>
-      </div>
-      <div class="batch-item-name">${escapeHtml(item.fileName)}</div>
-      <div class="batch-score">Benar ${item.grade.benar}/50 • Nilai ${item.grade.nilai}</div>
-    `;
-    list.appendChild(div);
-  });
-}
-
-function selectBatchItem(idx) {
-  state.activeIdx = idx;
-  renderBatchList();
-  updateWorkspaceUI();
-}
-
-function updateWorkspaceUI() {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  document.getElementById("stBenar").textContent = item.grade.benar;
-  document.getElementById("stSalah").textContent = item.grade.salah;
-  document.getElementById("stNilai").textContent = item.grade.nilai;
-  document.getElementById("stWarn").textContent = item.grade.warn;
-  drawOverlayCanvas(item);
-}
-
-/* ================= POINTER & TAP-ON-BOX LEARNING ================= */
-function setupCanvasPointer() {
-  const cvs = document.getElementById("scanCanvas");
-  const wrap = document.getElementById("canvasWrap");
-
-  function getNormPos(e) {
-    const rect = cvs.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return {
-      x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
-      y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
-      pxX: clientX,
-      pxY: clientY
-    };
-  }
-
-  function onDown(e) {
-    const item = state.batch[state.activeIdx];
-    if (!item) return;
-    const pos = getNormPos(e);
-    state.dragStartPx = { x: pos.pxX, y: pos.pxY, time: Date.now() };
-    state.dragMoved = false;
-
-    if (state.pick4Step >= 0) {
-      item.corners[state.pick4Step] = { x: pos.x, y: pos.y };
-      state.pick4Step++;
-      if (state.pick4Step >= 4) {
-        state.pick4Step = -1;
-        document.getElementById("btnPick4").textContent = "Klik 4 Sudut Manual";
-        reDetectCurrent(false);
-      } else {
-        drawOverlayCanvas(item);
-      }
-      return;
-    }
-
-    if (!state.cornersLocked) {
-      const handles = getOutsideHandlePositions(item.corners, item.w, item.h);
-      let best = -1, bestD = 34;
-      handles.forEach((hd, i) => {
-        const d = Math.hypot(hd.hx - pos.x * item.w, hd.hy - pos.y * item.h);
-        if (d < bestD) { bestD = d; best = i; }
+      // ============================================================
+      // 10. EXPORT PNG & OFFLINE PURE-JS EXCEL (.XLSX) GENERATOR
+      // ============================================================
+      el.btnDownloadPng.addEventListener('click', () => {
+        const scan = getActiveScan();
+        if (!scan) return;
+
+        // Export clean stamped PNG
+        const out = document.createElement('canvas');
+        drawAnnotatedResult(out, scan);
+        const ctx = out.getContext('2d');
+
+        const bannerH = Math.max(44, Math.round(out.height * 0.045));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fillRect(0, 0, out.width, bannerH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(14, Math.round(bannerH * 0.46))}px sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const label = `${scan.studentName || scan.fileName} | Benar: ${scan.stats.benar}/${TOTAL_QUESTIONS} | Nilai: ${scan.stats.nilai}`;
+        ctx.fillText(label, 14, bannerH / 2);
+
+        const link = document.createElement('a');
+        const baseName = (scan.studentName || scan.fileName).replace(/\.[^.]+$/, '');
+        link.download = `Hasil_OMR_${baseName}.png`;
+        link.href = out.toDataURL('image/png');
+        link.click();
       });
-      if (best >= 0) {
-        state.draggingCorner = best;
-        wrap.style.touchAction = "none";
-        if (e.cancelable) e.preventDefault();
+
+      // Pure-JS Offline XLSX Builder (OOXML inside STORE ZIP)
+      function escXml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
-    }
-  }
 
-  function onMove(e) {
-    if (state.draggingCorner < 0) return;
-    const item = state.batch[state.activeIdx];
-    if (!item) return;
-    const pos = getNormPos(e);
-    if (state.dragStartPx && Math.hypot(pos.pxX - state.dragStartPx.x, pos.pxY - state.dragStartPx.y) > 10) {
-      state.dragMoved = true;
-    }
-    if (!state.dragMoved) return;
-    if (e.cancelable) e.preventDefault();
-    item.corners[state.draggingCorner] = { x: pos.x, y: pos.y };
-    drawOverlayCanvas(item);
-  }
-
-  function onUp(e) {
-    const item = state.batch[state.activeIdx];
-    if (state.draggingCorner >= 0) {
-      state.draggingCorner = -1;
-      wrap.style.touchAction = "pan-y";
-      if (state.dragMoved) {
-        reDetectCurrent(false);
-        return;
+      function colLetter(n) {
+        let s = '';
+        while (n > 0) {
+          const m = (n - 1) % 26;
+          s = String.fromCharCode(65 + m) + s;
+          n = Math.floor((n - m) / 26);
+        }
+        return s;
       }
-    }
-    if (!item || !state.dragStartPx) return;
-    const elapsed = Date.now() - state.dragStartPx.time;
-    const rect = cvs.getBoundingClientRect();
-    const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
-    const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
-    const moved = Math.hypot(clientX - state.dragStartPx.x, clientY - state.dragStartPx.y);
-    state.dragStartPx = null;
 
-    if (elapsed < 320 && moved <= 12) {
-      const nx = (clientX - rect.left) / rect.width;
-      const ny = (clientY - rect.top) / rect.height;
-      handleTapOnAnswerBox(item, nx * item.w, ny * item.h);
-    }
-  }
-
-  cvs.addEventListener("mousedown", onDown);
-  window.addEventListener("mousemove", onMove);
-  window.addEventListener("mouseup", onUp);
-  cvs.addEventListener("touchstart", onDown, { passive: false });
-  window.addEventListener("touchmove", onMove, { passive: false });
-  window.addEventListener("touchend", onUp);
-}
-
-function handleTapOnAnswerBox(item, tapX, tapY) {
-  const [tl, tr, br, bl] = item.corners.map(c => ({ x: c.x * item.w, y: c.y * item.h }));
-  const CW = 1200, CH = 1000, pad = 32;
-
-  function mapCanonical(cx, cy) {
-    const u = (cx - pad) / (CW - 2 * pad);
-    const v = (cy - pad) / (CH - 2 * pad);
-    const lx = tl.x + (bl.x - tl.x) * v;
-    const ly = tl.y + (bl.y - tl.y) * v;
-    const rx = tr.x + (br.x - tr.x) * v;
-    const ry = tr.y + (br.y - tr.y) * v;
-    return { x: lx + (rx - lx) * u, y: ly + (ry - ly) * u };
-  }
-
-  let bestQ = -1, bestOpt = "", bestDist = Math.max(24, item.w * 0.032);
-  item.details.forEach((d, qIdx) => {
-    d.points.forEach(pt => {
-      const p = mapCanonical(pt.cx, pt.cy);
-      const dist = Math.hypot(p.x - tapX, p.y - tapY);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestQ = qIdx;
-        bestOpt = pt.opt;
+      function buildWorksheetXml(rows) {
+        let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+        rows.forEach((r, rIdx) => {
+          const rowNum = rIdx + 1;
+          xml += `<row r="${rowNum}">`;
+          r.forEach((cell, cIdx) => {
+            const ref = `${colLetter(cIdx + 1)}${rowNum}`;
+            if (typeof cell === 'number' && Number.isFinite(cell)) {
+              xml += `<c r="${ref}"><v>${cell}</v></c>`;
+            } else {
+              xml += `<c r="${ref}" t="inlineStr"><is><t>${escXml(cell)}</t></is></c>`;
+            }
+          });
+          xml += '</row>';
+        });
+        xml += '</sheetData></worksheet>';
+        return xml;
       }
-    });
-  });
 
-  if (bestQ >= 0) {
-    const prev = item.answers[bestQ];
-    const next = prev === bestOpt ? "" : bestOpt;
-    item.answers[bestQ] = next;
-    item.manualFlags[bestQ] = true;
-    item.details[bestQ].chosen = next;
-    item.details[bestQ].status = next ? "MANUAL" : "KOSONG";
-    item.grade = gradeAnswers(item.answers);
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c;
+        }
+        return t;
+      })();
 
-    // Self-Learning EMA update pada kolom terkait
-    const colGrp = Math.floor(bestQ / 20);
-    if (next) {
-      state.aiModel.sensBoost[colGrp] = Math.min(1.25, state.aiModel.sensBoost[colGrp] * 0.92 + 1.06 * 0.08);
-    }
-    saveConfig();
-    syncItemToRecap(item);
-    updateWorkspaceUI();
-    renderBatchList();
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        }
+        return (c ^ 0xffffffff) >>> 0;
+      }
 
-    const k = state.keys[bestQ] || "-";
-    document.getElementById("tapFeedback").textContent = next
-      ? `No. ${bestQ + 1} diubah ke [${next}] (Kunci: ${k}) — AI sensitivitas Kolom ${colGrp + 1} diperbarui.`
-      : `No. ${bestQ + 1} dikosongkan (Kunci: ${k}).`;
-  }
-}
+      function createZipStore(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
 
-function toggleCornerLock() {
-  state.cornersLocked = !state.cornersLocked;
-  const btn = document.getElementById("btnLockCorners");
-  btn.textContent = state.cornersLocked ? "Sudut: Terkunci (Aman)" : "Sudut: Bebas Geser";
-  btn.className = state.cornersLocked ? "btn btn-sm btn-amber" : "btn btn-sm btn-blue";
-  if (state.activeIdx >= 0) drawOverlayCanvas(state.batch[state.activeIdx]);
-}
+        files.forEach(f => {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = enc.encode(f.content);
+          const crc = crc32(dataBytes);
 
-function togglePick4() {
-  if (state.pick4Step >= 0) {
-    state.pick4Step = -1;
-    document.getElementById("btnPick4").textContent = "Klik 4 Sudut Manual";
-  } else {
-    state.pick4Step = 0;
-    document.getElementById("btnPick4").textContent = "Ketuk TL → TR → BR → BL...";
-  }
-}
+          // Local file header (30 bytes)
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true);      // STORE (no compression)
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lh.set(nameBytes, 30);
 
-function nudgeGrid(dx, dy) {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  item.corners = item.corners.map(c => ({
-    x: Math.max(0, Math.min(1, c.x + dx)),
-    y: Math.max(0, Math.min(1, c.y + dy))
-  }));
-  reDetectCurrent(false);
-}
+          localParts.push(lh, dataBytes);
 
-function onSensChange(val) {
-  state.sensitivity = Number(val) || 1.0;
-  document.getElementById("sensVal").textContent = state.sensitivity.toFixed(2);
-  reDetectCurrent(false);
-}
+          // Central directory header (46 bytes)
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
 
-/* ================= POP-UP & REKAP NILAI ================= */
-function openModalForCurrent() {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  document.getElementById("modalTitle").textContent = `Koreksi: ${item.fileName}`;
-  const existing = item.recapId ? state.recap.find(r => r.id === item.recapId) : null;
-  document.getElementById("scanOrderInput").value = existing ? existing.order : `Scan #${state.recap.length + 1}`;
-  document.getElementById("scanNoteInput").value = existing ? existing.note : item.fileName.replace(/\.[^.]+$/, "");
-  renderModalReview(item);
-  document.getElementById("resultModal").classList.add("open");
-}
+          centralParts.push(ch);
+          offset += lh.length + dataBytes.length;
+        });
 
-function renderModalReview(item) {
-  document.getElementById("mBenar").textContent = item.grade.benar;
-  document.getElementById("mSalah").textContent = item.grade.salah;
-  document.getElementById("mNilai").textContent = item.grade.nilai;
-  document.getElementById("mWarn").textContent = item.grade.warn;
+        const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
 
-  const grid = document.getElementById("modalReviewGrid");
-  grid.innerHTML = "";
-  for (let i = 0; i < 50; i++) {
-    const ans = item.answers[i];
-    const key = state.keys[i];
-    const isOk = key && ans === key;
-    const div = document.createElement("div");
-    div.className = "rev-item " + (isOk ? "ok" : "bad");
-    div.innerHTML = `<div class="rev-top"><span>${i + 1}. K:${key || "-"}</span><span>${isOk ? "Benar" : "Salah"}</span></div>`;
-    const row = document.createElement("div");
-    row.className = "rev-opts";
-    OPTS.forEach(opt => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "rev-opt" + (ans === opt ? " picked" : "");
-      b.textContent = opt;
-      b.onclick = () => {
-        item.answers[i] = item.answers[i] === opt ? "" : opt;
-        item.manualFlags[i] = true;
-        item.grade = gradeAnswers(item.answers);
-        syncItemToRecap(item);
-        updateWorkspaceUI();
-        renderBatchList();
-        renderModalReview(item);
-      };
-      row.appendChild(b);
-    });
-    div.appendChild(row);
-    grid.appendChild(div);
-  }
-}
+        return new Blob([...localParts, ...centralParts, eocd], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+      }
 
-function closeModal() {
-  document.getElementById("resultModal").classList.remove("open");
-}
+      el.btnDownloadXlsx.addEventListener('click', () => {
+        if (!state.scans.length) return;
 
-function saveCurrentToRecap() {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  const order = document.getElementById("scanOrderInput").value.trim() || `Scan #${state.recap.length + 1}`;
-  const note = document.getElementById("scanNoteInput").value.trim();
+        // Sheet 1: Rekap Nilai
+        const rekapRows = [
+          ['REKAP HASIL SCAN OMR — SMK KARYA BHAKTI BREBES'],
+          [`Mata Pelajaran: ${state.metaMapel}`, `Kelas: ${state.metaKelas}`, `Jumlah Soal: ${TOTAL_QUESTIONS}`],
+          [],
+          ['No', 'File', 'Nama Peserta', 'No. Peserta', 'Kelas', 'Benar', 'Salah', 'Kosong/Ganda', 'Nilai', 'Status']
+        ];
 
-  if (item.recapId) {
-    const r = state.recap.find(x => x.id === item.recapId);
-    if (r) {
-      r.order = order; r.note = note;
-      r.benar = item.grade.benar; r.salah = item.grade.salah;
-      r.nilai = item.grade.nilai; r.warn = item.grade.warn;
-      r.answers = [...item.answers];
-    }
-  } else {
-    const id = "rec_" + Date.now();
-    item.recapId = id;
-    state.recap.push({
-      id, order, note,
-      benar: item.grade.benar, salah: item.grade.salah,
-      nilai: item.grade.nilai, warn: item.grade.warn,
-      answers: [...item.answers]
-    });
-  }
-  saveConfig();
-  renderRecapTable();
-  renderBatchList();
-  closeModal();
-}
+        state.scans.forEach((s, i) => {
+          rekapRows.push([
+            i + 1,
+            s.fileName,
+            s.studentName || '-',
+            s.studentNo || '-',
+            s.studentClass || state.metaKelas,
+            s.stats.benar,
+            s.stats.salah,
+            s.stats.kosongGanda,
+            s.stats.nilai,
+            Object.keys(s.manualOverrides).length ? 'Terkoreksi' : 'Auto'
+          ]);
+        });
 
-function renderRecapTable() {
-  document.getElementById("tabRecapCount").textContent = state.recap.length;
-  document.getElementById("recapTotal").textContent = state.recap.length;
-  const tbody = document.getElementById("recapBody");
-  if (!state.recap.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data scan tersimpan.</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = "";
-  state.recap.forEach((r, idx) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><strong>${escapeHtml(r.order)}</strong></td>
-      <td>${escapeHtml(r.note || "-")}</td>
-      <td style="color:var(--emerald);font-weight:700;">${r.benar}</td>
-      <td style="color:var(--red);">${r.salah}</td>
-      <td><strong>${r.nilai}</strong></td>
-      <td>${r.warn > 0 ? `<span class="pill pill-warn">${r.warn} Kosong/Ganda</span>` : `<span class="pill pill-ok">Lengkap</span>`}</td>
-      <td><button class="btn btn-sm btn-red" onclick="deleteRecap(${idx})">Hapus</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
+        // Sheet 2: Detail Per Nomor
+        const detailHeader = ['No', 'Nama Peserta', 'Kelas', 'Nilai'];
+        const keyRow = ['', 'KUNCI JAWABAN', '', ''];
+        for (let q = 1; q <= TOTAL_QUESTIONS; q++) {
+          detailHeader.push(`No.${q}`);
+          keyRow.push(state.answerKey[q - 1] || '-');
+        }
+        const detailRows = [detailHeader, keyRow];
+        state.scans.forEach((s, i) => {
+          const row = [i + 1, s.studentName || s.fileName, s.studentClass || state.metaKelas, s.stats.nilai];
+          s.questions.forEach(q => row.push(q.detected || '-'));
+          detailRows.push(row);
+        });
 
-function deleteRecap(idx) {
-  const removed = state.recap.splice(idx, 1)[0];
-  if (removed) state.batch.forEach(b => { if (b.recapId === removed.id) b.recapId = null; });
-  saveConfig();
-  renderRecapTable();
-  renderBatchList();
-}
+        const xlsxBlob = createZipStore([
+          {
+            name: '[Content_Types].xml',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+              '<Default Extension="xml" ContentType="application/xml"/>' +
+              '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+              '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+              '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+              '</Types>'
+          },
+          {
+            name: '_rels/.rels',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+              '</Relationships>'
+          },
+          {
+            name: 'xl/workbook.xml',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+              '<sheets>' +
+              '<sheet name="Rekap Nilai" sheetId="1" r:id="rId1"/>' +
+              '<sheet name="Detail Jawaban" sheetId="2" r:id="rId2"/>' +
+              '</sheets></workbook>'
+          },
+          {
+            name: 'xl/_rels/workbook.xml.rels',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+              '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+              '</Relationships>'
+          },
+          { name: 'xl/worksheets/sheet1.xml', content: buildWorksheetXml(rekapRows) },
+          { name: 'xl/worksheets/sheet2.xml', content: buildWorksheetXml(detailRows) }
+        ]);
 
-function clearRecap() {
-  if (!state.recap.length) return;
-  state.recap = [];
-  state.batch.forEach(b => b.recapId = null);
-  saveConfig();
-  renderRecapTable();
-  renderBatchList();
-}
-
-/* ================= EKSPOR EXCEL, CSV & PNG (ANDROID SAFE) ================= */
-function syncAllUnsavedBatchBeforeExport() {
-  state.batch.forEach((item, idx) => {
-    if (!item.recapId) {
-      const id = "rec_" + Date.now() + "_" + idx;
-      item.recapId = id;
-      state.recap.push({
-        id,
-        order: `Scan #${state.recap.length + 1}`,
-        note: item.fileName.replace(/\.[^.]+$/, ""),
-        benar: item.grade.benar,
-        salah: item.grade.salah,
-        nilai: item.grade.nilai,
-        warn: item.grade.warn,
-        answers: [...item.answers]
+        const url = URL.createObjectURL(xlsxBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Rekap_Nilai_OMR_${(state.metaKelas || 'SMKKB').replace(/\s+/g, '_')}.xlsx`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
-    }
-  });
-  saveConfig();
-  renderRecapTable();
-  renderBatchList();
-}
 
-function buildRecapRows() {
-  const mapel = document.getElementById("mapelInput").value || "Mapel";
-  const rows = [
-    ["REKAP NILAI KOREKSI OMR - SMK KARYA BHAKTI BREBES"],
-    ["Mata Pelajaran", mapel],
-    [],
-    ["Urutan Scan", "Keterangan / Siswa", "Benar", "Salah", "Nilai", "Kosong/Ganda", "Detail Jawaban 1-50"]
-  ];
-  state.recap.forEach(r => {
-    rows.push([r.order, r.note || "-", r.benar, r.salah, r.nilai, r.warn, (r.answers || []).map(a => a || "-").join("")]);
-  });
-  return rows;
-}
-
-function exportCSV() {
-  syncAllUnsavedBatchBeforeExport();
-  if (!state.recap.length) return alert("Belum ada lembar yang dipindai.");
-  const rows = buildRecapRows();
-  const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
-  const dataUrl = "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + csv);
-  openExportHelper("Rekap_Nilai_OMR.csv", dataUrl, "text/csv", rows);
-}
-
-function exportExcel() {
-  syncAllUnsavedBatchBeforeExport();
-  if (!state.recap.length) return alert("Belum ada lembar yang dipindai.");
-  const rows = buildRecapRows();
-  const bytes = buildSimpleXlsxBytes(rows);
-  let binStr = "";
-  for (let i = 0; i < bytes.length; i++) binStr += String.fromCharCode(bytes[i]);
-  const dataUrl = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + btoa(binStr);
-  openExportHelper("Rekap_Nilai_OMR.xlsx", dataUrl, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", rows);
-}
-
-function downloadAnnotatedPNG() {
-  const item = state.batch[state.activeIdx];
-  if (!item) return;
-  const cvs = document.getElementById("scanCanvas");
-  const dataUrl = cvs.toDataURL("image/png");
-  const fname = `Hasil_${item.fileName.replace(/\.[^.]+$/, "")}.png`;
-  openExportHelper(fname, dataUrl, "image/png", null);
-}
-
-function openExportHelper(filename, dataUrl, mimeType, rows) {
-  // Coba unduh otomatis dulu
-  const a = document.createElement("a");
-  a.href = dataUrl;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  // Tampilkan modal bantuan jika Android WebView memblokir unduhan otomatis
-  document.getElementById("exportModalTitle").textContent = "Unduh & Simpan: " + filename;
-  document.getElementById("exportModalDesc").textContent =
-    "Jika file tidak otomatis tersimpan di folder Download HP, gunakan tombol di bawah:";
-  const link = document.getElementById("exportDirectLink");
-  link.href = dataUrl;
-  link.download = filename;
-
-  document.getElementById("exportShareBtn").onclick = async () => {
-    try {
-      const res = await fetch(dataUrl);
-      const blob = await res.blob();
-      const file = new File([blob], filename, { type: mimeType });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: filename });
-      } else if (rows) {
-        const tsv = rows.map(r => r.join("\t")).join("\n");
-        await navigator.share({ title: filename, text: tsv });
-      } else {
-        alert("Browser ini tidak mendukung Share langsung. Tekan lama tombol 1 lalu pilih 'Download link'.");
+      // Register Service Worker if available
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
-    } catch (e) {}
-  };
-
-  const copyBtn = document.getElementById("exportCopyBtn");
-  if (rows) {
-    copyBtn.style.display = "inline-flex";
-    copyBtn.onclick = async () => {
-      const tsv = rows.map(r => r.join("\t")).join("\n");
-      try {
-        await navigator.clipboard.writeText(tsv);
-        alert("Tabel nilai berhasil disalin! Silakan tempel (Paste) langsung ke Excel atau Google Sheets.");
-      } catch (e) {
-        alert("Gagal menyalin otomatis.");
-      }
-    };
-  } else {
-    copyBtn.style.display = "none";
-  }
-
-  document.getElementById("exportModal").classList.add("open");
-}
-
-function closeExportModal() {
-  document.getElementById("exportModal").classList.remove("open");
-}
-
-function buildSimpleXlsxBytes(rows) {
-  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  let sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>`;
-  rows.forEach((row, rIdx) => {
-    sheetXml += `<row r="${rIdx + 1}">`;
-    row.forEach((val, cIdx) => {
-      const ref = String.fromCharCode(65 + cIdx) + (rIdx + 1);
-      if (typeof val === "number" && !isNaN(val)) {
-        sheetXml += `<c r="${ref}"><v>${val}</v></c>`;
-      } else {
-        sheetXml += `<c r="${ref}" t="inlineStr"><is><t>${esc(val)}</t></is></c>`;
-      }
-    });
-    sheetXml += `</row>`;
-  });
-  sheetXml += `</sheetData></worksheet>`;
-
-  const files = [
-    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
-    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rekap Nilai" sheetId="1" r:id="rId1"/></sheets></workbook>` },
-    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
-    { name: "xl/worksheets/sheet1.xml", data: sheetXml }
-  ];
-
-  const enc = new TextEncoder();
-  const crcTable = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-    crcTable[i] = c;
-  }
-  const crc32 = buf => {
-    let crc = 0xffffffff;
-    for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
-    return (crc ^ 0xffffffff) >>> 0;
-  };
-
-  const parts = [], central = [];
-  let offset = 0;
-  files.forEach(f => {
-    const nameBytes = enc.encode(f.name);
-    const dataBytes = enc.encode(f.data);
-    const crc = crc32(dataBytes);
-    const lh = new DataView(new ArrayBuffer(30));
-    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true);
-    lh.setUint32(14, crc, true); lh.setUint32(18, dataBytes.length, true);
-    lh.setUint32(22, dataBytes.length, true); lh.setUint16(26, nameBytes.length, true);
-    parts.push(new Uint8Array(lh.buffer), nameBytes, dataBytes);
-
-    const cd = new DataView(new ArrayBuffer(46));
-    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
-    cd.setUint32(16, crc, true); cd.setUint32(20, dataBytes.length, true);
-    cd.setUint32(24, dataBytes.length, true); cd.setUint16(28, nameBytes.length, true);
-    cd.setUint32(42, offset, true);
-    central.push(new Uint8Array(cd.buffer), nameBytes);
-    offset += 30 + nameBytes.length + dataBytes.length;
-  });
-
-  const cdSize = central.reduce((s, b) => s + b.length, 0);
-  const eocd = new DataView(new ArrayBuffer(22));
-  eocd.setUint32(0, 0x06054b50, true); eocd.setUint16(8, files.length, true);
-  eocd.setUint16(10, files.length, true); eocd.setUint32(12, cdSize, true);
-  eocd.setUint32(16, offset, true);
-
-  const totalLen = parts.reduce((s, b) => s + b.length, 0) + cdSize + 22;
-  const out = new Uint8Array(totalLen);
-  let ptr = 0;
-  parts.forEach(b => { out.set(b, ptr); ptr += b.length; });
-  central.forEach(b => { out.set(b, ptr); ptr += b.length; });
-  out.set(new Uint8Array(eocd.buffer), ptr);
-  return out;
-}
-
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-}
-</script>
+    })();
+  </script>
 </body>
 </html>
