@@ -1,50 +1,42 @@
-# omr-scanner
+# OMR Realtime & Batch Scanner 50 Soal - SMK Karya Bhakti Brebes
 
-Aplikasi web OMR berbahasa Indonesia untuk membantu guru memindai lembar jawaban pilihan ganda 50 soal melalui kamera langsung atau unggahan gambar. Hasil dapat ditinjau dan dikoreksi secara manual, disimpan ke rekap lokal, lalu diekspor.
+Aplikasi pemindai lembar jawaban pilihan ganda 50 soal (SAS Ganjil 2026/2027) dengan arsitektur **Hybrid (Frontend Mandiri + Opsional Backend Python OpenCV)**.
 
-## Fitur saat ini
+## Struktur Folder
 
-- Pemindaian kamera dan pemrosesan batch gambar di browser.
-- Kunci jawaban 50 soal, nilai, koreksi manual, rekap, dan ekspor CSV/XLSX/PNG.
-- Kalibrasi lembar kosong dan pengaturan geometri untuk tiga kolom jawaban.
-- Preferensi, rekap, dan model pembelajaran disimpan di `localStorage` browser; data tidak otomatis tersinkron ke perangkat lain.
-- Aplikasi saat ini berupa satu halaman mandiri (`index.html`) dengan CSS dan JavaScript inline.
+- `index.html` — Aplikasi web utama (100% mandiri, mendukung Foto & Batch Multi-Upload, Live Kamera Realtime, Kotak Individual per Nomor & Opsi Hijau/Merah, Kalibrasi Lembar Kosong, Koreksi Sentuh Langsung + Self-Learning, dan Ekspor `.xlsx`/`.csv`/`.png`).
+- `manifest.json` & `sw.js` — Konfigurasi PWA agar dapat diinstal di layar utama HP Android/iOS.
+- `vercel.json` — Konfigurasi deployment statis & izin kamera HTTPS untuk Vercel.
+- `backend/` — Server Python FastAPI + OpenCV (`CLAHE + Homography Warp + Directional Diagonal Kernel`) untuk pemrosesan citra tingkat lanjut (deploy di Railway/Render).
 
-## Menjalankan lokal
+---
 
-Buka melalui server lokal, bukan `file://`, agar izin kamera bekerja pada browser yang mendukungnya:
+## 1. Cara Push ke GitHub (Termux / PC)
+
+Ekstrak seluruh isi ZIP ini ke dalam satu folder, lalu jalankan perintah berikut di dalam folder tersebut:
 
 ```bash
-python3 -m http.server 8000
+git init -b main
+git add .
+git commit -m "Initial deploy OMR Scanner 50 Soal SMK Karya Bhakti Brebes"
+git remote add origin https://github.com/USERNAME_ANDA/omr-scanner-smk-kb.git
+git push -u origin main
 ```
 
-Lalu buka `http://localhost:8000` di browser. Untuk akses kamera dari perangkat lain, gunakan hosting HTTPS. Izin kamera bergantung pada browser dan perangkat; jika kamera tidak tersedia, unggah foto dari HP atau komputer.
+---
 
-Tidak ada manifest paket, backend, atau test runner yang teridentifikasi saat ini.
+## 2. Cara Deploy Frontend ke Vercel (HTTPS Gratis)
 
-## Alur singkat
+1. Buka [vercel.com/new](https://vercel.com/new) dan login menggunakan akun GitHub Anda.
+2. Pilih repository `omr-scanner-smk-kb` lalu klik **Import**.
+3. Biarkan **Framework Preset** pada `Other` dan **Root Directory** pada `./`, lalu klik **Deploy**.
+4. Dalam ~20 detik, Vercel memberikan link `https://omr-scanner-smk-kb.vercel.app` yang sudah mendukung **Live Kamera Realtime**.
 
-1. Isi/periksa kunci jawaban dan nama mata pelajaran.
-2. Pilih pemindaian kamera, unggah satu atau beberapa foto, atau gunakan simulasi.
-3. Periksa hasil pada gambar; koreksi jawaban yang meragukan sebelum menyimpan.
-4. Simpan ke Rekap, lalu tinjau dan ekspor hasil.
+---
 
-Akurasi bergantung pada kualitas foto, pencahayaan, posisi lembar, dan kecocokan format cetak. Selalu tinjau hasil otomatis sebelum memakai nilai sebagai hasil final.
+## 3. Cara Deploy Backend OpenCV ke Railway (Opsional)
 
-## Catatan UX dan pengembangan
-
-Versi sekarang menyediakan banyak kemampuan, tetapi pemula dapat kewalahan oleh kontrol kalibrasi, pengaturan sudut, sensitivitas, model pembelajaran, dan mode kamera yang muncul dalam satu alur. Prioritas UX yang disarankan:
-
-1. Tambahkan alur awal bertahap: siapkan kunci → pilih kamera/unggah → pindai → tinjau → simpan/ekspor, dengan indikator langkah dan tombol kembali.
-2. Sederhanakan tampilan awal; pindahkan pengaturan geometri, sensitivitas, template, dan model ke bagian “Pengaturan lanjutan” yang dapat dibuka saat dibutuhkan.
-3. Beri petunjuk konkret untuk pencahayaan, fokus, posisi kertas, dan format lembar; tampilkan status kamera/izin serta tindakan pemulihan yang jelas.
-4. Buat hasil yang perlu diperiksa mudah ditemukan: tampilkan jumlah jawaban kosong/ganda, tandai soal dengan keyakinan rendah, dan sediakan navigasi langsung ke soal tersebut. Jangan menyebut hasil otomatis sebagai pasti benar.
-5. Tambahkan konfirmasi sebelum hapus/reset, tombol urungkan untuk koreksi, status penyimpanan yang persisten, serta opsi ekspor/cadangan yang mudah ditemukan.
-6. Perkuat aksesibilitas: tab dengan semantik dan state ARIA lengkap, fokus keyboard yang terlihat, label eksplisit untuk kontrol, modal dengan fokus terkelola dan Escape, serta status yang diumumkan lewat `aria-live`. Jangan mengandalkan warna saja.
-7. Uji ponsel kecil, pembesaran teks, keyboard, pembaca layar, kamera ditolak/tidak tersedia, gambar buruk, dan penyimpanan browser penuh.
-
-**Batas perubahan pada branch ini:** peningkatan UX dicatat sebagai temuan dan rencana, tetapi `index.html` sengaja tidak diubah pada pass ini agar algoritme pemindaian dan kalibrasi yang kompleks tidak tersentuh tanpa perubahan kode yang dapat diuji dengan aman. Perubahan berikutnya sebaiknya dilakukan terpisah, bertahap, dengan regresi pada alur scan/upload/koreksi/ekspor.
-
-## Skill untuk pengembangan
-
-Skill khusus proyek tersedia di [`.github/skills/README.md`](.github/skills/README.md). Pilih skill sesuai pekerjaan; untuk perubahan UI gunakan `product-writer-designer` dan `qa`, dan untuk perubahan algoritme pemindaian sertakan verifikasi regresi yang memadai.
+1. Buka [railway.app](https://railway.app) → **New Project → Deploy from GitHub repo** → pilih `omr-scanner-smk-kb`.
+2. Masuk ke **Settings → Source → Root Directory**, ubah menjadi `/backend`.
+3. Masuk ke **Settings → Networking → Generate Domain** untuk mendapatkan URL `https://...up.railway.app`.
+4. Buka aplikasi OMR Anda di Vercel, tempel URL Railway tersebut pada kolom **Backend OpenCV (Opsional)** di Tab 1, lalu klik **Cek Server**.

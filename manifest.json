@@ -1,0 +1,10 @@
+{
+  "name": "OMR Scanner 50 Soal - SMK Karya Bhakti Brebes",
+  "short_name": "OMR SMK KB",
+  "description": "Pemindai Lembar Jawaban 50 Soal Realtime & Batch untuk SMK Karya Bhakti Brebes",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait"
+}
