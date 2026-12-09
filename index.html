@@ -14,14 +14,11 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
       --slate: #1e293b;
       --green: #16a34a;
-      --green-bg: #dcfce7;
       --red: #dc2626;
       --red-bg: #fee2e2;
       --amber: #d97706;
-      --amber-bg: #fef3c7;
       --blue-bg: #dbeafe;
     }
 
@@ -189,7 +186,6 @@
       border: 1px solid #cbd5e1;
     }
 
-    /* Camera viewport */
     .camera-box {
       position: relative;
       width: 100%;
@@ -219,7 +215,7 @@
       left: 10px;
       right: 10px;
       bottom: 10px;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(4px);
       color: #f8fafc;
       padding: 8px 11px;
@@ -264,13 +260,6 @@
       border: 1px solid #fecaca;
     }
 
-    .alert-info {
-      background: var(--blue-bg);
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-    }
-
-    /* Queue strip */
     .queue-list {
       display: flex;
       gap: 8px;
@@ -287,7 +276,6 @@
       background: #f8fafc;
       cursor: pointer;
       flex-shrink: 0;
-      position: relative;
     }
 
     .queue-item.active {
@@ -333,7 +321,6 @@
       color: var(--primary);
     }
 
-    /* Preview Canvas */
     .preview-wrap {
       position: relative;
       width: 100%;
@@ -368,7 +355,6 @@
       font-weight: 600;
     }
 
-    /* 4 Stat Cards */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -402,7 +388,6 @@
     .stat-blue .stat-val { color: var(--primary); }
     .stat-amber .stat-val { color: var(--amber); }
 
-    /* Form Controls */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -418,7 +403,7 @@
       margin-bottom: 4px;
     }
 
-    .field input, .field select, .field textarea {
+    .field input, .field select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
@@ -478,7 +463,6 @@
       border-color: var(--primary);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -595,11 +579,10 @@
       <div class="topbar-title">OMR Scanner — SMK Karya Bhakti Brebes</div>
       <div class="topbar-sub">50 Soal PG (A–E) • Adaptive Threshold &amp; Auto-Warp</div>
     </div>
-    <span class="badge-mode" id="activeModeBadge">4 Marker Sudut</span>
+    <span class="badge-mode" id="activeModeBadge">Auto Deteksi</span>
   </header>
 
   <main class="container">
-    <!-- Navigation Tabs -->
     <div class="tabs">
       <button class="tab-btn active" data-tab="tabScan">1. Scan / Upload</button>
       <button class="tab-btn" data-tab="tabResult">2. Hasil &amp; Antrean</button>
@@ -612,8 +595,9 @@
         <div class="card-header">
           <h2 class="card-title">Pemindai Lembar Jawaban</h2>
           <select id="sheetLayoutSelect" style="padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;font-weight:600;">
-            <option value="marker4" selected>Lembar Baru (4 Marker Kotak Hitam)</option>
-            <option value="legacy">Lembar Lama (Bingkai Tabel Jawaban)</option>
+            <option value="auto" selected>Auto (Lembar Standar / 4 Marker)</option>
+            <option value="standard">Lembar Standar (Garis Kop &amp; Footer)</option>
+            <option value="marker4">Lembar Baru (4 Marker Kotak Hitam)</option>
           </select>
         </div>
 
@@ -628,11 +612,11 @@
         <div class="toggle-line">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="chkAutoCapture" checked />
-            <span>Auto-Jepret saat 4 marker terkunci stabil</span>
+            <span>Auto-Jepret saat lembar terkunci stabil</span>
           </label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="chkContinuous" />
-            <span>Mode Massal (Lanjut Scan)</span>
+            <span>Mode Massal</span>
           </label>
         </div>
 
@@ -781,32 +765,35 @@
       'use strict';
 
       // ============================================================
-      // 1. KONFIGURASI & STATE APLIKASI
+      // 1. KONFIGURASI & PROFIL GEOMETRI LEMBAR JAWABAN (50 SOAL)
       // ============================================================
       const TOTAL_QUESTIONS = 50;
       const OPTIONS = ['A', 'B', 'C', 'D', 'E'];
-      const STORAGE_KEY = 'omr_smkkb_config_v2';
+      const STORAGE_KEY = 'omr_smkkb_config_v3';
 
-      // Koordinat proporsional 3 kolom soal di dalam area 4 marker sudut (0..1)
-      // Kolom 1: No 1-20, Kolom 2: No 21-40, Kolom 3: No 41-50 (berhenti sebelum kotak SELAMAT MENGERJAKAN)
+      // Profil koordinat relatif terhadap 4 titik sudut TL, TR, BR, BL:
+      // - 'standard': TL-TR = garis tebal di bawah kop surat, BL-BR = garis di atas Kompetensi Keahlian
+      // - 'marker4':  TL, TR, BL, BR = 4 marker kotak hitam di pojok luar halaman
       const LAYOUT_PROFILES = {
+        standard: {
+          label: 'Lembar Standar',
+          colOptACenterX: [0.108, 0.443, 0.779],
+          colOptECenterX: [0.294, 0.629, 0.965],
+          firstRowCenterY: 0.202,
+          lastRowCenterY: 0.726,
+          boxHalfW: 0.0175,
+          boxHalfH: 0.0125,
+          innerScale: 0.86
+        },
         marker4: {
-          // Pusat kotak opsi A dan E relatif terhadap segiempat yang dibentuk 4 marker sudut
-          colOptACenterX: [0.094, 0.429, 0.765],
-          colOptECenterX: [0.282, 0.618, 0.953],
+          label: '4 Marker Sudut',
+          colOptACenterX: [0.098, 0.433, 0.769],
+          colOptECenterX: [0.286, 0.622, 0.957],
           firstRowCenterY: 0.396,
           lastRowCenterY: 0.919,
-          boxHalfW: 0.0155,
-          boxHalfH: 0.0105
-        },
-        legacy: {
-          // Untuk lembar lama tanpa marker luar (bingkai tabel jawaban)
-          colOptACenterX: [0.098, 0.432, 0.766],
-          colOptECenterX: [0.288, 0.622, 0.956],
-          firstRowCenterY: 0.032,
-          lastRowCenterY: 0.962,
-          boxHalfW: 0.016,
-          boxHalfH: 0.017
+          boxHalfW: 0.0165,
+          boxHalfH: 0.0115,
+          innerScale: 0.82
         }
       };
 
@@ -814,14 +801,13 @@
         answerKey: Array.from({ length: TOTAL_QUESTIONS }, (_, i) => OPTIONS[i % 5]),
         metaMapel: 'PKK / Dasar Kejuruan',
         metaKelas: 'XI DKV 1',
-        layoutMode: 'marker4',
+        layoutPref: 'auto',
         colSensitivity: [1.0, 1.0, 1.0],
         scans: [],
         activeScanId: null,
         draggingCorner: null
       };
 
-      // Load saved config
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (saved) {
@@ -830,7 +816,7 @@
           }
           if (saved.metaMapel) state.metaMapel = saved.metaMapel;
           if (saved.metaKelas) state.metaKelas = saved.metaKelas;
-          if (saved.layoutMode) state.layoutMode = saved.layoutMode;
+          if (saved.layoutPref) state.layoutPref = saved.layoutPref;
           if (Array.isArray(saved.colSensitivity) && saved.colSensitivity.length === 3) {
             state.colSensitivity = saved.colSensitivity;
           }
@@ -843,7 +829,7 @@
             answerKey: state.answerKey,
             metaMapel: state.metaMapel,
             metaKelas: state.metaKelas,
-            layoutMode: state.layoutMode,
+            layoutPref: state.layoutPref,
             colSensitivity: state.colSensitivity
           }));
         } catch (_) {}
@@ -907,14 +893,15 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      el.sheetLayoutSelect.value = state.layoutMode;
-      el.activeModeBadge.textContent = state.layoutMode === 'marker4' ? '4 Marker Sudut' : 'Tanpa Marker';
+      el.sheetLayoutSelect.value = state.layoutPref;
       el.sheetLayoutSelect.addEventListener('change', () => {
-        state.layoutMode = el.sheetLayoutSelect.value;
-        el.activeModeBadge.textContent = state.layoutMode === 'marker4' ? '4 Marker Sudut' : 'Tanpa Marker';
+        state.layoutPref = el.sheetLayoutSelect.value;
         saveConfig();
         const active = getActiveScan();
         if (active) {
+          if (state.layoutPref !== 'auto') {
+            active.profileKey = state.layoutPref;
+          }
           regradeScan(active);
           renderResultView();
         }
@@ -987,7 +974,6 @@
       const workCanvas = document.createElement('canvas');
       const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
 
-      // Pre-allocated reusable buffers to avoid GC stalls in real-time loop
       let bufCapacity = 0;
       let grayBuf = null;
       let integralBuf = null;
@@ -1013,7 +999,6 @@
           grayBuf[i] = (77 * rgba[p] + 150 * rgba[p + 1] + 29 * rgba[p + 2]) >> 8;
         }
 
-        // First row integral
         let rowSum = 0;
         for (let x = 0; x < w; x++) {
           rowSum += grayBuf[x];
@@ -1030,8 +1015,7 @@
         }
       }
 
-      // Bradley-Roth local adaptive thresholding (1 = dark ink, 0 = paper)
-      function adaptiveThreshold(w, h, radiusRatio = 0.022, sensitivity = 0.16) {
+      function adaptiveThreshold(w, h, radiusRatio = 0.022, sensitivity = 0.15) {
         const s = Math.max(8, Math.round(w * radiusRatio));
         const half = s >> 1;
         const scale = Math.round((1.0 - sensitivity) * 256);
@@ -1058,7 +1042,6 @@
         }
       }
 
-      // Sort 4 points strictly into { tl, tr, br, bl } so left/right never swap
       function sortCorners(pts) {
         const byY = [...pts].sort((a, b) => a.y - b.y);
         const top = byY.slice(0, 2).sort((a, b) => a.x - b.x);
@@ -1071,42 +1054,43 @@
         };
       }
 
-      function isValidQuad(q, w, h) {
+      function isValidQuad(q, w, h, minHeightRatio = 0.35) {
         if (!q || !q.tl || !q.tr || !q.br || !q.bl) return false;
         const topW = Math.hypot(q.tr.x - q.tl.x, q.tr.y - q.tl.y);
         const botW = Math.hypot(q.br.x - q.bl.x, q.br.y - q.bl.y);
         const leftH = Math.hypot(q.bl.x - q.tl.x, q.bl.y - q.tl.y);
         const rightH = Math.hypot(q.br.x - q.tr.x, q.br.y - q.tr.y);
 
-        if (topW < w * 0.35 || botW < w * 0.35) return false;
-        if (leftH < h * 0.35 || rightH < h * 0.35) return false;
-        if (topW / botW > 1.45 || botW / topW > 1.45) return false;
-        if (leftH / rightH > 1.45 || rightH / leftH > 1.45) return false;
+        if (topW < w * 0.45 || botW < w * 0.45) return false;
+        if (leftH < h * minHeightRatio || rightH < h * minHeightRatio) return false;
+        if (topW / botW > 1.35 || botW / topW > 1.35) return false;
+        if (leftH / rightH > 1.35 || rightH / leftH > 1.35) return false;
 
-        // Shoelace area check
         const area = 0.5 * Math.abs(
           q.tl.x * q.tr.y - q.tr.x * q.tl.y +
           q.tr.x * q.br.y - q.br.x * q.tr.y +
           q.br.x * q.bl.y - q.bl.x * q.br.y +
           q.bl.x * q.tl.y - q.tl.x * q.bl.y
         );
-        return area > (w * h * 0.18);
+        return area > (w * h * 0.22);
       }
 
-      // Detect the 4 black square fiducial markers with white interior + crosshair
+      // A. Deteksi 4 Marker Kotak Hitam di pojok luar halaman
       function detectFourCornerMarkers(w, h) {
         visitedBuf.fill(0, 0, w * h);
-        const minBox = Math.max(12, Math.round(w * 0.022));
-        const maxBox = Math.round(w * 0.12);
+        const minBox = Math.max(12, Math.round(w * 0.024));
+        const maxBox = Math.round(w * 0.11);
         const candidates = [];
 
         for (let y = 2; y < h - 2; y += 2) {
+          // Hanya cari di pita atas (<18%) atau pita bawah (>82%) agar tidak tertukar garis tengah
+          if (y > h * 0.18 && y < h * 0.82) continue;
           const rowOff = y * w;
           for (let x = 2; x < w - 2; x += 2) {
+            if (x > w * 0.22 && x < w * 0.78) continue;
             const startIdx = rowOff + x;
             if (binBuf[startIdx] === 0 || visitedBuf[startIdx]) continue;
 
-            // BFS connected component
             let head = 0;
             let tail = 0;
             bfsQueue[tail++] = startIdx;
@@ -1126,13 +1110,11 @@
               if (cy < minY) minY = cy;
               if (cy > maxY) maxY = cy;
 
-              // Abort oversized blobs early (headers, lines, shadows)
               if (maxX - minX > maxBox || maxY - minY > maxBox) {
                 pixelCount = -1;
                 break;
               }
 
-              // 4-connected neighbors
               if (cx > 0 && binBuf[idx - 1] && !visitedBuf[idx - 1]) {
                 visitedBuf[idx - 1] = 1;
                 bfsQueue[tail++] = idx - 1;
@@ -1157,20 +1139,17 @@
             if (bw < minBox || bh < minBox || bw > maxBox || bh > maxBox) continue;
 
             const aspect = bw / bh;
-            if (aspect < 0.65 || aspect > 1.50) continue;
+            if (aspect < 0.72 || aspect > 1.38) continue;
 
-            const bboxArea = bw * bh;
-            const fillRatio = pixelCount / bboxArea;
-            // Hollow square + crosshair has fill ratio roughly 0.30..0.82
-            if (fillRatio < 0.28 || fillRatio > 0.84) continue;
+            const fillRatio = pixelCount / (bw * bh);
+            if (fillRatio < 0.32 || fillRatio > 0.80) continue;
 
-            // Check hollow interior ring + center crosshair
             const cX = Math.round((minX + maxX) * 0.5);
             const cY = Math.round((minY + maxY) * 0.5);
-            const innerX1 = Math.round(minX + bw * 0.24);
-            const innerX2 = Math.round(maxX - bw * 0.24);
-            const innerY1 = Math.round(minY + bh * 0.24);
-            const innerY2 = Math.round(maxY - bh * 0.24);
+            const innerX1 = Math.round(minX + bw * 0.25);
+            const innerX2 = Math.round(maxX - bw * 0.25);
+            const innerY1 = Math.round(minY + bh * 0.25);
+            const innerY2 = Math.round(maxY - bh * 0.25);
 
             let innerTotal = 0;
             let innerWhite = 0;
@@ -1182,28 +1161,25 @@
               }
             }
             const whiteRatio = innerTotal > 0 ? innerWhite / innerTotal : 0;
-            if (whiteRatio < 0.35 || whiteRatio > 0.94) continue;
+            if (whiteRatio < 0.40 || whiteRatio > 0.90) continue;
 
-            // Check dark pixel near exact center (crosshair '+')
             let hasCrossCenter = false;
-            for (let dy = -2; dy <= 2; dy++) {
+            for (let dy = -2; dy <= 2 && !hasCrossCenter; dy++) {
               for (let dx = -2; dx <= 2; dx++) {
                 if (binBuf[(cY + dy) * w + (cX + dx)] === 1) {
                   hasCrossCenter = true;
                   break;
                 }
               }
-              if (hasCrossCenter) break;
             }
+            if (!hasCrossCenter) continue;
 
-            const score = (hasCrossCenter ? 2.0 : 1.0) * (1.0 - Math.abs(1 - aspect)) * bboxArea;
-            candidates.push({ x: cX, y: cY, bw, bh, score });
+            const score = (1.0 - Math.abs(1 - aspect)) * (bw * bh);
+            candidates.push({ x: cX, y: cY, score });
           }
         }
 
         if (candidates.length < 4) return null;
-
-        // Pick best marker in each quadrant (TL, TR, BL, BR)
         const midX = w * 0.5;
         const midY = h * 0.5;
         const qTL = candidates.filter(c => c.x < midX && c.y < midY).sort((a, b) => b.score - a.score)[0];
@@ -1213,20 +1189,94 @@
 
         if (!qTL || !qTR || !qBL || !qBR) return null;
         const sorted = sortCorners([qTL, qTR, qBL, qBR]);
-        return isValidQuad(sorted, w, h) ? sorted : null;
+        return isValidQuad(sorted, w, h, 0.70) ? sorted : null;
       }
 
-      // Fallback auto-border detection for legacy sheets without 4 corner markers
-      function detectLegacySheetQuad(w, h) {
-        return {
-          tl: { x: Math.round(w * 0.08), y: Math.round(h * 0.33) },
-          tr: { x: Math.round(w * 0.92), y: Math.round(h * 0.33) },
-          br: { x: Math.round(w * 0.92), y: Math.round(h * 0.87) },
-          bl: { x: Math.round(w * 0.08), y: Math.round(h * 0.87) }
-        };
+      // B. Deteksi garis pemisah kop surat (TL-TR) & garis footer (BL-BR) untuk lembar standar
+      function findTiltedHorizontalRule(w, h, yMinRatio, yMaxRatio) {
+        const yStart = Math.max(4, Math.floor(h * yMinRatio));
+        const yEnd = Math.min(h - 5, Math.floor(h * yMaxRatio));
+        const xStart = Math.floor(w * 0.04);
+        const xEnd = Math.floor(w * 0.96);
+        const maxTiltDy = Math.round(h * 0.08);
+
+        let bestLine = null;
+        let bestHits = 0;
+
+        // Uji kombinasi titik kiri & kanan untuk menemukan garis hitam terpanjang & miring secara alami
+        for (let yL = yStart; yL <= yEnd; yL += 2) {
+          for (let dy = -maxTiltDy; dy <= maxTiltDy; dy += 3) {
+            const yR = yL + dy;
+            if (yR < yStart || yR > yEnd) continue;
+
+            let hits = 0;
+            let firstX = -1;
+            let lastX = -1;
+            const spanX = xEnd - xStart;
+
+            for (let x = xStart; x <= xEnd; x += 2) {
+              const t = (x - xStart) / spanX;
+              const y = Math.round(yL + dy * t);
+              const off = y * w + x;
+
+              // Cek toleransi vertikal ±2px untuk garis tebal/ganda
+              if (
+                binBuf[off] ||
+                binBuf[off - w] ||
+                binBuf[off + w] ||
+                binBuf[off - 2 * w] ||
+                binBuf[off + 2 * w]
+              ) {
+                hits++;
+                if (firstX < 0) firstX = x;
+                lastX = x;
+              }
+            }
+
+            const widthCov = lastX > firstX ? (lastX - firstX) / w : 0;
+            if (widthCov >= 0.62 && hits > bestHits) {
+              bestHits = hits;
+              const t1 = (firstX - xStart) / spanX;
+              const t2 = (lastX - xStart) / spanX;
+              bestLine = {
+                left: { x: firstX, y: Math.round(yL + dy * t1) },
+                right: { x: lastX, y: Math.round(yL + dy * t2) }
+              };
+            }
+          }
+        }
+        return bestLine;
       }
 
-      // Compute 3x3 homography mapping destination rectangle (0..dstW, 0..dstH) -> source quad
+      function detectStandardSheetRuleQuad(w, h) {
+        const topRule = findTiltedHorizontalRule(w, h, 0.22, 0.40);
+        const botRule = findTiltedHorizontalRule(w, h, 0.76, 0.93);
+        if (!topRule || !botRule) return null;
+
+        const quad = sortCorners([topRule.left, topRule.right, botRule.left, botRule.right]);
+        return isValidQuad(quad, w, h, 0.38) ? quad : null;
+      }
+
+      function detectSheetWithProfile(w, h, pref) {
+        if (pref === 'marker4') {
+          const m = detectFourCornerMarkers(w, h);
+          return m ? { corners: m, profileKey: 'marker4' } : null;
+        }
+        if (pref === 'standard') {
+          const s = detectStandardSheetRuleQuad(w, h);
+          return s ? { corners: s, profileKey: 'standard' } : null;
+        }
+        // Auto mode: cek 4 marker sudut dulu, jika tidak ada gunakan garis kop & footer lembar standar
+        const m = detectFourCornerMarkers(w, h);
+        if (m) return { corners: m, profileKey: 'marker4' };
+
+        const s = detectStandardSheetRuleQuad(w, h);
+        if (s) return { corners: s, profileKey: 'standard' };
+
+        return null;
+      }
+
+      // Compute 3x3 homography mapping canonical rectangle -> source quad
       function computeHomography(dstW, dstH, quad) {
         const src = [quad.tl, quad.tr, quad.br, quad.bl];
         const dst = [
@@ -1244,7 +1294,6 @@
           A.push([0, 0, 0, dx, dy, 1, -dx * sy, -dy * sy, sy]);
         }
 
-        // Gaussian elimination with partial pivoting
         for (let col = 0; col < 8; col++) {
           let pivot = col;
           for (let row = col + 1; row < 8; row++) {
@@ -1272,7 +1321,6 @@
         ];
       }
 
-      // Bilinear warp grayscale image into canonical (warpW x warpH)
       function warpGrayscale(srcGray, srcW, srcH, quad, warpW, warpH) {
         const H = computeHomography(warpW, warpH, quad);
         if (!H) return null;
@@ -1319,7 +1367,6 @@
         return out;
       }
 
-      // Local adaptive binary map on warped image
       function binarizeWarped(warpedGray, w, h) {
         const total = w * h;
         const integ = new Uint32Array(total);
@@ -1341,7 +1388,7 @@
         }
 
         const half = Math.max(8, Math.round(w * 0.015));
-        const scale = Math.round((1.0 - 0.14) * 256);
+        const scale = Math.round((1.0 - 0.13) * 256);
 
         for (let y = 0; y < h; y++) {
           const y1 = Math.max(0, y - half);
@@ -1366,13 +1413,11 @@
         return bin;
       }
 
-      // Measure dark pixel density inside inner core of an option box (excluding border outline)
-      function measureInnerBoxInk(bin, w, h, cxNorm, cyNorm, halfWNorm, halfHNorm) {
-        // Use 72% inner core so printed rectangle border lines do not inflate score
-        const rx = Math.max(1, Math.round((cxNorm - halfWNorm * 0.72) * w));
-        const ry = Math.max(1, Math.round((cyNorm - halfHNorm * 0.72) * h));
-        const rw = Math.max(2, Math.round(halfWNorm * 1.44 * w));
-        const rh = Math.max(2, Math.round(halfHNorm * 1.44 * h));
+      function measureOptionInk(bin, w, h, cxNorm, cyNorm, halfWNorm, halfHNorm, innerScale) {
+        const rx = Math.max(1, Math.round((cxNorm - halfWNorm * innerScale) * w));
+        const ry = Math.max(1, Math.round((cyNorm - halfHNorm * innerScale) * h));
+        const rw = Math.max(2, Math.round(halfWNorm * 2 * innerScale * w));
+        const rh = Math.max(2, Math.round(halfHNorm * 2 * innerScale * h));
 
         const xEnd = Math.min(w, rx + rw);
         const yEnd = Math.min(h, ry + rh);
@@ -1389,16 +1434,15 @@
         return total > 0 ? dark / total : 0;
       }
 
-      // Grade all 50 questions (stops at Q50, never scans SELAMAT MENGERJAKAN box)
-      function gradeWarpedSheet(warpedBin, warpW, warpH, layoutMode, colSensitivity) {
-        const prof = LAYOUT_PROFILES[layoutMode] || LAYOUT_PROFILES.marker4;
+      function gradeWarpedSheet(warpedBin, warpW, warpH, profileKey, colSensitivity) {
+        const prof = LAYOUT_PROFILES[profileKey] || LAYOUT_PROFILES.standard;
         const rowsPerCol = 20;
         const rowStepY = (prof.lastRowCenterY - prof.firstRowCenterY) / (rowsPerCol - 1);
         const questions = [];
 
         for (let q = 1; q <= TOTAL_QUESTIONS; q++) {
-          const colIdx = Math.floor((q - 1) / rowsPerCol); // 0, 1, 2
-          const rowIdx = (q - 1) % rowsPerCol;             // 0..19 (max 9 for col 2)
+          const colIdx = Math.floor((q - 1) / rowsPerCol);
+          const rowIdx = (q - 1) % rowsPerCol;
 
           const optACx = prof.colOptACenterX[colIdx];
           const optECx = prof.colOptECenterX[colIdx];
@@ -1417,19 +1461,20 @@
               halfW: prof.boxHalfW,
               halfH: prof.boxHalfH
             });
-            const rawInk = measureInnerBoxInk(
+            const rawInk = measureOptionInk(
               warpedBin,
               warpW,
               warpH,
               cx,
               cy,
               prof.boxHalfW,
-              prof.boxHalfH
+              prof.boxHalfH,
+              prof.innerScale
             );
             densities.push(rawInk * (colSensitivity[colIdx] || 1.0));
           }
 
-          // Subtract row median ink density so printed letters A B C D E cancel out
+          // Median dari 5 opsi pada baris yang sama menjadi baseline tinta huruf cetak (A-E)
           const sortedD = [...densities].sort((a, b) => a - b);
           const baseline = sortedD[2];
           const netScores = densities.map(d => Math.max(0, d - baseline));
@@ -1444,10 +1489,10 @@
           let detected = null;
           let flag = 'OK';
 
-          if (best.score < 0.085) {
+          if (best.score < 0.055) {
             detected = null;
             flag = 'KOSONG';
-          } else if (second.score > 0.075 && (best.score - second.score) < 0.045) {
+          } else if (second.score > 0.055 && (best.score - second.score) < 0.032) {
             detected = null;
             flag = 'GANDA';
           } else {
@@ -1469,13 +1514,13 @@
       }
 
       // ============================================================
-      // 5. CAMERA REAL-TIME LOOP (WITH GUARD, THROTTLE & AUTO-CAPTURE)
+      // 5. CAMERA REAL-TIME LOOP
       // ============================================================
       let mediaStream = null;
       let rafId = null;
       let lastAnalysisTime = 0;
       let stableFrames = 0;
-      let lastCorners = null;
+      let lastDetection = null;
       let torchOn = false;
 
       function showCamError(msg) {
@@ -1507,11 +1552,11 @@
         showCamError('');
 
         if (!window.isSecureContext) {
-          showCamError('Error Kamera: Browser memblokir kamera karena halaman tidak dibuka lewat HTTPS atau localhost.');
+          showCamError('Error Kamera: Halaman harus dibuka melalui HTTPS atau localhost agar kamera diizinkan.');
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showCamError('Error Kamera: Perangkat atau WebView ini tidak mendukung akses getUserMedia.');
+          showCamError('Error Kamera: Browser ini tidak mendukung akses getUserMedia.');
           return;
         }
 
@@ -1543,12 +1588,12 @@
           el.btnTorch.disabled = !caps.torch;
 
           stableFrames = 0;
-          lastCorners = null;
+          lastDetection = null;
           el.stabilityBar.style.width = '0%';
           rafId = requestAnimationFrame(realtimeCameraLoop);
         } catch (err) {
           const reason = err && err.name ? `${err.name}: ${err.message}` : String(err);
-          showCamError(`Gagal membuka kamera (${reason}). Pastikan izin kamera diizinkan di browser HP Anda.`);
+          showCamError(`Gagal membuka kamera (${reason}). Izinkan akses kamera pada browser HP Anda.`);
           el.camStatusText.textContent = 'Kamera tidak aktif.';
         }
       }
@@ -1596,7 +1641,6 @@
           return;
         }
 
-        // Sync display canvas size
         if (el.cameraCanvas.width !== video.videoWidth || el.cameraCanvas.height !== video.videoHeight) {
           el.cameraCanvas.width = video.videoWidth;
           el.cameraCanvas.height = video.videoHeight;
@@ -1604,17 +1648,14 @@
 
         const dispCtx = el.cameraCanvas.getContext('2d');
         dispCtx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        drawCameraOverlay(dispCtx, video.videoWidth, video.videoHeight, lastDetection ? lastDetection.corners : null);
 
-        // Draw guide frame & current detected quad at full smooth framerate
-        drawCameraOverlay(dispCtx, video.videoWidth, video.videoHeight, lastCorners);
-
-        // Throttle heavy CV pixel loop to ~6 FPS (165ms) so mobile UI stays smooth
-        if (now - lastAnalysisTime < 165) return;
+        if (now - lastAnalysisTime < 170) return;
         lastAnalysisTime = now;
 
         const t0 = performance.now();
         try {
-          const targetW = 720;
+          const targetW = 640;
           const scale = targetW / video.videoWidth;
           const targetH = Math.round(video.videoHeight * scale);
           if (workCanvas.width !== targetW || workCanvas.height !== targetH) {
@@ -1625,62 +1666,53 @@
           workCtx.drawImage(video, 0, 0, targetW, targetH);
           const imgData = workCtx.getImageData(0, 0, targetW, targetH);
           computeGrayAndIntegral(imgData.data, targetW, targetH);
-          adaptiveThreshold(targetW, targetH, 0.022, 0.16);
+          adaptiveThreshold(targetW, targetH, 0.022, 0.15);
 
-          const detected = state.layoutMode === 'marker4'
-            ? detectFourCornerMarkers(targetW, targetH)
-            : detectLegacySheetQuad(targetW, targetH);
-
+          const found = detectSheetWithProfile(targetW, targetH, state.layoutPref);
           const dt = Math.round(performance.now() - t0);
           el.camFpsText.textContent = `${dt} ms`;
 
-          if (detected) {
+          if (found) {
             const invScale = 1 / scale;
             const scaledCorners = {
-              tl: { x: detected.tl.x * invScale, y: detected.tl.y * invScale },
-              tr: { x: detected.tr.x * invScale, y: detected.tr.y * invScale },
-              br: { x: detected.br.x * invScale, y: detected.br.y * invScale },
-              bl: { x: detected.bl.x * invScale, y: detected.bl.y * invScale }
+              tl: { x: found.corners.tl.x * invScale, y: found.corners.tl.y * invScale },
+              tr: { x: found.corners.tr.x * invScale, y: found.corners.tr.y * invScale },
+              br: { x: found.corners.br.x * invScale, y: found.corners.br.y * invScale },
+              bl: { x: found.corners.bl.x * invScale, y: found.corners.bl.y * invScale }
             };
 
-            if (lastCorners && state.layoutMode === 'marker4') {
+            if (lastDetection && lastDetection.profileKey === found.profileKey) {
+              const prev = lastDetection.corners;
               const drift =
-                Math.hypot(scaledCorners.tl.x - lastCorners.tl.x, scaledCorners.tl.y - lastCorners.tl.y) +
-                Math.hypot(scaledCorners.tr.x - lastCorners.tr.x, scaledCorners.tr.y - lastCorners.tr.y) +
-                Math.hypot(scaledCorners.br.x - lastCorners.br.x, scaledCorners.br.y - lastCorners.br.y) +
-                Math.hypot(scaledCorners.bl.x - lastCorners.bl.x, scaledCorners.bl.y - lastCorners.bl.y);
+                Math.hypot(scaledCorners.tl.x - prev.tl.x, scaledCorners.tl.y - prev.tl.y) +
+                Math.hypot(scaledCorners.tr.x - prev.tr.x, scaledCorners.tr.y - prev.tr.y) +
+                Math.hypot(scaledCorners.br.x - prev.br.x, scaledCorners.br.y - prev.br.y) +
+                Math.hypot(scaledCorners.bl.x - prev.bl.x, scaledCorners.bl.y - prev.bl.y);
 
-              if (drift < video.videoWidth * 0.03) {
-                stableFrames++;
-              } else {
-                stableFrames = 1;
-              }
+              stableFrames = drift < video.videoWidth * 0.03 ? stableFrames + 1 : 1;
             } else {
               stableFrames = 1;
             }
 
-            lastCorners = scaledCorners;
+            lastDetection = { corners: scaledCorners, profileKey: found.profileKey };
+            el.activeModeBadge.textContent = LAYOUT_PROFILES[found.profileKey].label;
+
             const pct = Math.min(100, stableFrames * 25);
             el.stabilityBar.style.width = `${pct}%`;
+            el.camStatusText.textContent = stableFrames >= 4
+              ? 'Lembar terkunci! Memproses...'
+              : `Lembar terdeteksi (${LAYOUT_PROFILES[found.profileKey].label}) — tahan stabil (${pct}%)`;
 
-            if (state.layoutMode === 'marker4') {
-              el.camStatusText.textContent = stableFrames >= 4
-                ? '4 Marker terkunci! Memproses lembar...'
-                : `4 Marker terdeteksi — tahan stabil (${pct}%)`;
-
-              if (el.chkAutoCapture.checked && stableFrames >= 4) {
-                stableFrames = 0;
-                el.stabilityBar.style.width = '0%';
-                captureFromVideoFrame();
-              }
-            } else {
-              el.camStatusText.textContent = 'Posisikan garis biru di batas tabel jawaban lalu tekan "Jepret Sekarang".';
+            if (el.chkAutoCapture.checked && stableFrames >= 4) {
+              stableFrames = 0;
+              el.stabilityBar.style.width = '0%';
+              captureFromVideoFrame();
             }
           } else {
-            lastCorners = null;
+            lastDetection = null;
             stableFrames = 0;
             el.stabilityBar.style.width = '0%';
-            el.camStatusText.textContent = 'Arahkan kamera hingga ke-4 marker kotak hitam sudut terlihat jelas.';
+            el.camStatusText.textContent = 'Arahkan kamera hingga seluruh lembar jawaban terlihat jelas dan rata.';
           }
         } catch (err) {
           console.warn('Frame dilewati:', err);
@@ -1689,9 +1721,8 @@
 
       function drawCameraOverlay(ctx, w, h, corners) {
         ctx.save();
-        // Subtle guide margin
-        const mx = w * 0.07;
-        const my = h * 0.05;
+        const mx = w * 0.06;
+        const my = h * 0.04;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 2;
         ctx.setLineDash([10, 8]);
@@ -1709,13 +1740,12 @@
           ctx.closePath();
           ctx.stroke();
 
-          const labels = [
+          [
             ['TL', corners.tl],
             ['TR', corners.tr],
             ['BR', corners.br],
             ['BL', corners.bl]
-          ];
-          labels.forEach(([txt, pt]) => {
+          ].forEach(([txt, pt]) => {
             ctx.fillStyle = '#16a34a';
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, Math.max(10, w * 0.014), 0, Math.PI * 2);
@@ -1742,17 +1772,20 @@
         c.height = Math.round(video.videoHeight * scale);
         c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
 
-        const initialCorners = lastCorners
+        const preset = lastDetection
           ? {
-              tl: { x: lastCorners.tl.x * scale, y: lastCorners.tl.y * scale },
-              tr: { x: lastCorners.tr.x * scale, y: lastCorners.tr.y * scale },
-              br: { x: lastCorners.br.x * scale, y: lastCorners.br.y * scale },
-              bl: { x: lastCorners.bl.x * scale, y: lastCorners.bl.y * scale }
+              profileKey: lastDetection.profileKey,
+              corners: {
+                tl: { x: lastDetection.corners.tl.x * scale, y: lastDetection.corners.tl.y * scale },
+                tr: { x: lastDetection.corners.tr.x * scale, y: lastDetection.corners.tr.y * scale },
+                br: { x: lastDetection.corners.br.x * scale, y: lastDetection.corners.br.y * scale },
+                bl: { x: lastDetection.corners.bl.x * scale, y: lastDetection.corners.bl.y * scale }
+              }
             }
           : null;
 
         const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
-        processNewSheetCanvas(c, `Scan_${stamp}.jpg`, initialCorners);
+        processNewSheetCanvas(c, `Scan_${stamp}.jpg`, preset);
         playBeep();
 
         if (!el.chkContinuous.checked) {
@@ -1805,42 +1838,48 @@
       }
 
       // ============================================================
-      // 7. GRADING, QUEUE MANAGEMENT & MANUAL OVERRIDE
+      // 7. GRADING, QUEUE & MANUAL OVERRIDE
       // ============================================================
-      function processNewSheetCanvas(srcCanvas, fileName, presetCorners) {
+      function processNewSheetCanvas(srcCanvas, fileName, preset) {
         const w = srcCanvas.width;
         const h = srcCanvas.height;
-        const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
-        const rgba = ctx.getImageData(0, 0, w, h).data;
+        const rgba = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
 
         computeGrayAndIntegral(rgba, w, h);
-        adaptiveThreshold(w, h, 0.022, 0.16);
+        adaptiveThreshold(w, h, 0.022, 0.15);
 
-        let corners = presetCorners;
-        if (!corners) {
-          corners = state.layoutMode === 'marker4'
-            ? detectFourCornerMarkers(w, h)
-            : detectLegacySheetQuad(w, h);
-        }
-
-        if (!corners) {
-          // Fallback safe frame so user can still drag corners manually
-          corners = {
-            tl: { x: Math.round(w * 0.07), y: Math.round(h * 0.05) },
-            tr: { x: Math.round(w * 0.93), y: Math.round(h * 0.05) },
-            br: { x: Math.round(w * 0.93), y: Math.round(h * 0.95) },
-            bl: { x: Math.round(w * 0.07), y: Math.round(h * 0.95) }
+        let found = preset || detectSheetWithProfile(w, h, state.layoutPref);
+        if (!found) {
+          const fallbackProfile = state.layoutPref === 'marker4' ? 'marker4' : 'standard';
+          found = {
+            profileKey: fallbackProfile,
+            corners: fallbackProfile === 'marker4'
+              ? {
+                  tl: { x: Math.round(w * 0.07), y: Math.round(h * 0.05) },
+                  tr: { x: Math.round(w * 0.93), y: Math.round(h * 0.05) },
+                  br: { x: Math.round(w * 0.93), y: Math.round(h * 0.95) },
+                  bl: { x: Math.round(w * 0.07), y: Math.round(h * 0.95) }
+                }
+              : {
+                  tl: { x: Math.round(w * 0.11), y: Math.round(h * 0.31) },
+                  tr: { x: Math.round(w * 0.95), y: Math.round(h * 0.31) },
+                  br: { x: Math.round(w * 0.95), y: Math.round(h * 0.84) },
+                  bl: { x: Math.round(w * 0.11), y: Math.round(h * 0.84) }
+                }
           };
         }
+
+        el.activeModeBadge.textContent = LAYOUT_PROFILES[found.profileKey].label;
 
         const scanObj = {
           id: Date.now() + Math.random(),
           fileName,
+          profileKey: found.profileKey,
           studentName: '',
           studentNo: '',
           studentClass: state.metaKelas,
           srcCanvas,
-          corners: sortCorners([corners.tl, corners.tr, corners.br, corners.bl]),
+          corners: sortCorners([found.corners.tl, found.corners.tr, found.corners.br, found.corners.bl]),
           questions: [],
           manualOverrides: {},
           feedbackNote: '',
@@ -1870,9 +1909,8 @@
         if (!warpedGray) return;
 
         const warpedBin = binarizeWarped(warpedGray, warpW, warpH);
-        const graded = gradeWarpedSheet(warpedBin, warpW, warpH, state.layoutMode, state.colSensitivity);
+        const graded = gradeWarpedSheet(warpedBin, warpW, warpH, scan.profileKey, state.colSensitivity);
 
-        // Preserve any explicit manual corrections
         graded.forEach(q => {
           if (Object.prototype.hasOwnProperty.call(scan.manualOverrides, q.no)) {
             q.detected = scan.manualOverrides[q.no];
@@ -1963,7 +2001,6 @@
       // 8. VISUAL OVERLAY RENDERING & INTERACTIVE CORNER DRAGGING
       // ============================================================
       function mapCanonicalToSource(u, v, quad) {
-        // Bilinear interpolation across quad corners (tl, tr, br, bl)
         const topX = quad.tl.x + (quad.tr.x - quad.tl.x) * u;
         const topY = quad.tl.y + (quad.tr.y - quad.tl.y) * u;
         const botX = quad.bl.x + (quad.br.x - quad.bl.x) * u;
@@ -1985,7 +2022,6 @@
 
         const q = scan.corners;
 
-        // Blue outer quad
         ctx.strokeStyle = '#2563eb';
         ctx.lineWidth = Math.max(2.5, w * 0.003);
         ctx.beginPath();
@@ -1996,7 +2032,6 @@
         ctx.closePath();
         ctx.stroke();
 
-        // Draw option boxes A-E for all 50 questions
         scan.questions.forEach((item, idx) => {
           const correctKey = state.answerKey[idx];
           item.boxes.forEach(box => {
@@ -2034,16 +2069,13 @@
           });
         });
 
-        // Draw 4 draggable corner handles (TL, TR, BR, BL)
         const handleRadius = Math.max(13, Math.round(w * 0.018));
-        const handles = [
+        [
           ['TL', q.tl],
           ['TR', q.tr],
           ['BR', q.br],
           ['BL', q.bl]
-        ];
-
-        handles.forEach(([label, pt]) => {
+        ].forEach(([label, pt]) => {
           ctx.fillStyle = '#1d4ed8';
           ctx.beginPath();
           ctx.arc(pt.x, pt.y, handleRadius, 0, Math.PI * 2);
@@ -2065,6 +2097,7 @@
         const scan = getActiveScan();
         if (!scan) return;
 
+        el.activeModeBadge.textContent = LAYOUT_PROFILES[scan.profileKey].label;
         drawAnnotatedResult(el.resultCanvas, scan);
         el.statBenar.textContent = scan.stats.benar;
         el.statSalah.textContent = scan.stats.salah;
@@ -2072,10 +2105,9 @@
         el.statKosong.textContent = scan.stats.kosongGanda;
 
         el.aiFeedbackBanner.textContent = scan.feedbackNote ||
-          `Terdeteksi ${scan.stats.benar} benar, ${scan.stats.salah} salah (${scan.stats.kosongGanda} kosong/ganda).`;
+          `Mode ${LAYOUT_PROFILES[scan.profileKey].label} — Terdeteksi ${scan.stats.benar} benar, ${scan.stats.salah} salah (${scan.stats.kosongGanda} kosong/ganda).`;
       }
 
-      // Pointer drag handlers on resultCanvas to adjust corners if needed
       function getCanvasPointerPos(evt) {
         const rect = el.resultCanvas.getBoundingClientRect();
         const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
@@ -2184,7 +2216,6 @@
               q.detected = val;
               q.flag = val ? 'MANUAL' : 'KOSONG';
 
-              // Adaptive column sensitivity feedback
               if (val) {
                 state.colSensitivity[q.col] = Math.min(1.25, +(state.colSensitivity[q.col] + 0.03).toFixed(2));
               } else {
@@ -2229,7 +2260,6 @@
         const scan = getActiveScan();
         if (!scan) return;
 
-        // Export clean stamped PNG
         const out = document.createElement('canvas');
         drawAnnotatedResult(out, scan);
         const ctx = out.getContext('2d');
@@ -2251,7 +2281,6 @@
         link.click();
       });
 
-      // Pure-JS Offline XLSX Builder (OOXML inside STORE ZIP)
       function escXml(val) {
         return String(val ?? '')
           .replace(/&/g, '&amp;')
@@ -2319,13 +2348,12 @@
           const dataBytes = enc.encode(f.content);
           const crc = crc32(dataBytes);
 
-          // Local file header (30 bytes)
           const lh = new Uint8Array(30 + nameBytes.length);
           const lv = new DataView(lh.buffer);
           lv.setUint32(0, 0x04034b50, true);
           lv.setUint16(4, 20, true);
-          lv.setUint16(6, 0x0800, true); // UTF-8 flag
-          lv.setUint16(8, 0, true);      // STORE (no compression)
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
           lv.setUint32(14, crc, true);
           lv.setUint32(18, dataBytes.length, true);
           lv.setUint32(22, dataBytes.length, true);
@@ -2334,7 +2362,6 @@
 
           localParts.push(lh, dataBytes);
 
-          // Central directory header (46 bytes)
           const ch = new Uint8Array(46 + nameBytes.length);
           const cv = new DataView(ch.buffer);
           cv.setUint32(0, 0x02014b50, true);
@@ -2370,7 +2397,6 @@
       el.btnDownloadXlsx.addEventListener('click', () => {
         if (!state.scans.length) return;
 
-        // Sheet 1: Rekap Nilai
         const rekapRows = [
           ['REKAP HASIL SCAN OMR — SMK KARYA BHAKTI BREBES'],
           [`Mata Pelajaran: ${state.metaMapel}`, `Kelas: ${state.metaKelas}`, `Jumlah Soal: ${TOTAL_QUESTIONS}`],
@@ -2393,7 +2419,6 @@
           ]);
         });
 
-        // Sheet 2: Detail Per Nomor
         const detailHeader = ['No', 'Nama Peserta', 'Kelas', 'Nilai'];
         const keyRow = ['', 'KUNCI JAWABAN', '', ''];
         for (let q = 1; q <= TOTAL_QUESTIONS; q++) {
@@ -2455,7 +2480,6 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      // Register Service Worker if available
       if ('serviceWorker' in navigator && window.isSecureContext) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
